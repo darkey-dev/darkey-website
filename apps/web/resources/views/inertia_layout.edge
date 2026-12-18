@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="{{ (i18n && i18n.locale) || 'fr' }}" class="dark">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0B0809" />
+
+    <link rel="icon" type="image/svg+xml" href="{{ asset('resources/images/favicon.svg')}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('resources/images/favicon-32x32.png')}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('resources/images/favicon-16x16.png')}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('resources/images/apple-touch-icon.png')}}">
+
+    {{-- Error pages are the only ones kept out of the index; the others set their tags through <Seo>. --}}
+    @if(page.component.startsWith('core/errors'))
+      <meta name="robots" content="noindex, nofollow" />
+    @end
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Darkey" />
+    <meta property="og:locale" content="fr_FR" />
+
+    @if(page.component === 'marketing/show')
+      <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "name": "Darkey",
+              "url": "{{ config('app.appUrl') }}",
+              "sameAs": ["https://github.com/darkey-dev"]
+            },
+            {
+              "@type": "SoftwareApplication",
+              "name": "Darkey",
+              "applicationCategory": "SecurityApplication",
+              "operatingSystem": "macOS, Linux, Windows",
+              "license": "https://opensource.org/licenses/MIT",
+              "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+            },
+            {
+              "@type": "WebSite",
+              "name": "Darkey",
+              "url": "{{ config('app.appUrl') }}",
+              "inLanguage": "fr-FR"
+            }
+          ]
+        }
+      </script>
+    @end
+
+    {{-- With SSR, <Seo> already renders the title; a second one would be a duplicate. --}}
+    @if(!(page.ssrHead || []).join('').includes('<title'))
+      <title data-inertia>
+        Darkey
+      </title>
+    @end
+
+    @stack('dumper')
+    @viteReactRefresh()
+    @inertiaHead()
+    @vite(['app/core/ui/app/app.tsx'])
+  </head>
+
+  <body class="min-h-screen font-sans antialiased">
+    @inertia()
+  </body>
+
+</html>

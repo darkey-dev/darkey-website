@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Enable pnpm
+        run: npm install -g corepack@latest && corepack enable pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # The generated route registry and page types are imported by the code, so they must
+      # exist before typecheck; `ace codegen` boots the app and needs an env.
+      - name: Generate types
+        working-directory: apps/web
+        run: |
+          cp .env.example .env
+          node ace generate:key
+          node ace codegen
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build

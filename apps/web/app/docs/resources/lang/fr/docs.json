@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "titleSuffix": "Documentation Darkey"
+  },
+  "sections": {
+    "start": "Démarrer",
+    "guides": "Guides",
+    "operations": "Exploitation"
+  },
+  "sidebar": {
+    "title": "Documentation",
+    "open": "Sommaire de la documentation"
+  },
+  "toc": {
+    "title": "Sur cette page"
+  },
+  "pager": {
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "code": {
+    "copy": "Copier",
+    "copied": "Copié"
+  },
+  "editOnGithub": "Modifier cette page sur GitHub",
+  "status": "Darkey est en cours de développement (v0.1) : certaines commandes décrites ici sont encore en chantier."
+}

@@ -1,0 +1,16 @@
+{
+  "errors": {
+    "notFound": {
+      "title": "Page introuvable",
+      "description": "Cette page n'existe pas ou a été déplacée.",
+      "back": "Retour",
+      "home": "Accueil"
+    },
+    "serverError": {
+      "title": "Erreur serveur",
+      "description": "Quelque chose s'est mal passé de notre côté. Réessayez dans un instant.",
+      "back": "Retour",
+      "home": "Accueil"
+    }
+  }
+}
