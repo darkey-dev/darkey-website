@@ -1,0 +1,27 @@
+{
+  "extends": "@adonisjs/tsconfig/tsconfig.client.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "jsx": "react-jsx",
+    "paths": {
+      "config/ssr": ["../../../config/ssr"],
+      "@generated/*": ["../../../.adonisjs/client/*"],
+      "~/*": ["./*"]
+    }
+  },
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "../../marketing/ui/**/*.ts",
+    "../../marketing/ui/**/*.tsx",
+    "../../marketing/types/**/*.ts",
+    "../../docs/ui/**/*.ts",
+    "../../docs/ui/**/*.tsx",
+    "../../docs/types/**/*.ts",
+    "../../common/ui/**/*.ts",
+    "../../common/ui/**/*.tsx",
+    "../../common/types/**/*.ts",
+    "../../../.adonisjs/client/**/*.ts",
+    "../../../.adonisjs/server/**/*.d.ts"
+  ]
+}

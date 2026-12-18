@@ -1,0 +1,26 @@
+{
+  "brand": {
+    "name": "Darkey",
+    "tagline": "Les secrets de vos agents IA"
+  },
+  "nav": {
+    "how": "Fonctionnement",
+    "modes": "Modes d'accès",
+    "security": "Sécurité",
+    "docs": "Documentation",
+    "github": "GitHub",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "footer": {
+    "license": "Logiciel libre sous licence MIT.",
+    "copyright": "© {year} Darkey contributors",
+    "product": "Produit",
+    "resources": "Ressources",
+    "repos": "Dépôts"
+  },
+  "language": {
+    "switch": "Changer de langue",
+    "fr": "Français"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "seo": {
+    "title": "Darkey : les secrets de vos agents IA, jamais affichés en clair",
+    "description": "Darkey stocke vos clés d'API et les donne à vos agents IA sans jamais les leur montrer. Chiffrement XChaCha20-Poly1305, TLS 1.3 post-quantique, open source MIT."
+  },
+  "hero": {
+    "badge": "Open source · MIT · v0.1 en développement",
+    "titleStart": "Les secrets de vos agents,",
+    "titleHighlight": "jamais affichés en clair.",
+    "subtitle": "Darkey garde vos clés d'API dans un coffre chiffré et les injecte là où vos agents IA en ont besoin. Ils s'en servent, ils ne les voient pas : ni dans leur contexte, ni dans leurs journaux, ni dans une réponse piégée.",
+    "ctaDocs": "Lire la documentation",
+    "ctaGithub": "Voir sur GitHub",
+    "points": {
+      "local": "Local ou auto-hébergé",
+      "pq": "TLS 1.3 post-quantique",
+      "audit": "Chaque accès journalisé"
+    }
+  },
+  "terminal": {
+    "title": "terminal",
+    "comment": "# l'agent essaie d'afficher la clé…",
+    "masked": "La valeur est masquée dans la sortie, et absente du shell de l'agent."
+  },
+  "problem": {
+    "eyebrow": "Le problème",
+    "title": "Une clé dans l'environnement de l'agent, c'est une clé déjà divulguée.",
+    "body": "Il suffit d'un « env », d'un « echo $OPENAI_API_KEY » ou d'une injection de prompt pour qu'un secret se retrouve dans la conversation, les journaux ou sur un serveur tiers. Les agents IA lisent tout ce qui passe à leur portée : la seule clé qui ne fuit pas est celle qu'ils n'ont jamais eue."
+  },
+  "how": {
+    "eyebrow": "Fonctionnement",
+    "title": "Un coffre, des projets, des agents.",
+    "subtitle": "Trois notions suffisent pour décider qui peut utiliser quoi, et pendant combien de temps.",
+    "vault": {
+      "title": "Le coffre",
+      "body": "Tous vos secrets, chiffrés au repos. Il démarre verrouillé : la clé maître n'existe en mémoire qu'après déverrouillage, et un redémarrage referme tout."
+    },
+    "projects": {
+      "title": "Les projets",
+      "body": "Rangez les secrets par application ou par client. Chaque projet a sa propre clé de chiffrement, que vous pouvez faire tourner sans toucher au reste."
+    },
+    "agents": {
+      "title": "Les agents",
+      "body": "Chaque agent reçoit un token limité à certains projets, avec une date d'expiration. Révocable en un appel, et chaque accès est inscrit au journal d'audit."
+    }
+  },
+  "modes": {
+    "eyebrow": "Modes d'accès",
+    "title": "Trois façons de donner un secret sans le montrer.",
+    "subtitle": "Du plus simple au plus sûr : choisissez selon ce que fait votre agent.",
+    "run": {
+      "title": "darkey run",
+      "label": "Le plus simple",
+      "body": "Lance une commande avec les secrets injectés dans son environnement à elle seule, jamais dans le shell de l'agent. Toute valeur qui apparaît dans la sortie est masquée, même encodée en base64 ou en URL."
+    },
+    "proxy": {
+      "title": "Proxy d'injection",
+      "label": "Recommandé",
+      "body": "L'agent appelle un proxy local ; Darkey ajoute l'en-tête d'authentification et relaie en HTTPS. L'agent n'a jamais la clé, et chaque route est limitée à un hôte autorisé."
+    },
+    "mcp": {
+      "title": "Serveur MCP",
+      "label": "Pour Claude, Cursor…",
+      "body": "Des outils MCP pour lister les secrets disponibles, lancer une commande ou faire une requête avec un secret. Aucun outil ne renvoie une valeur en clair."
+    },
+    "learnMore": "Voir la documentation de la CLI"
+  },
+  "security": {
+    "eyebrow": "Sécurité",
+    "title": "De la cryptographie moderne, et des limites écrites noir sur blanc.",
+    "subtitle": "Des primitives éprouvées, une implémentation en Rust, et un modèle de menaces public.",
+    "cipher": {
+      "title": "XChaCha20-Poly1305",
+      "body": "Chiffrement authentifié de chaque secret, nonce de 192 bits aléatoire, chiffré lié à son projet et à son nom."
+    },
+    "kdf": {
+      "title": "Argon2id",
+      "body": "Clé dérivée du mot de passe maître avec les paramètres recommandés par l'OWASP. Chiffrement par enveloppe : une clé par projet."
+    },
+    "recovery": {
+      "title": "Phrase de secours de 13 mots",
+      "body": "12 mots BIP39 standards et un 13ᵉ mot de version et de contrôle. Affichée une seule fois, jamais stockée."
+    },
+    "tls": {
+      "title": "TLS 1.3 post-quantique",
+      "body": "HTTPS uniquement, échange de clés hybride X25519MLKEM768 contre le « stocker maintenant, déchiffrer plus tard »."
+    },
+    "tokens": {
+      "title": "Tokens d'agent limités",
+      "body": "Par projet, avec expiration et révocation. Le serveur n'en garde que le hash SHA-256."
+    },
+    "audit": {
+      "title": "Journal d'audit",
+      "body": "Qui, quel secret, quand, autorisé ou refusé. Jamais la valeur."
+    },
+    "limits": "Ce que Darkey ne protège pas : un attaquant root sur la machine, ou un programme enfant malveillant lancé avec darkey run. On l'explique en détail.",
+    "limitsLink": "Lire le modèle de menaces"
+  },
+  "deploy": {
+    "eyebrow": "Déploiement",
+    "title": "Chez vous, sur votre machine ou votre serveur.",
+    "local": {
+      "title": "En local",
+      "body": "L'application de bureau embarque l'API. Elle n'écoute que sur 127.0.0.1, avec un certificat auto-signé épinglé : rien ne sort de votre poste.",
+      "points": {
+        "one": "Application de bureau (Tauri 2)",
+        "two": "Clé mise en cache dans le trousseau de l'OS",
+        "three": "Aucun compte, aucun service tiers"
+      }
+    },
+    "server": {
+      "title": "Sur un VPS ou avec Docker",
+      "body": "Partagez un coffre entre plusieurs postes et pipelines. Une image Docker, un volume, votre certificat.",
+      "points": {
+        "one": "docker run -p 7700:7700 darkey-api",
+        "two": "Certificat Let's Encrypt ou épinglé",
+        "three": "Données chiffrées sur le disque"
+      }
+    },
+    "link": "Guide d'auto-hébergement"
+  },
+  "openSource": {
+    "eyebrow": "Open source",
+    "title": "Un coffre à secrets doit pouvoir se relire.",
+    "body": "Tout le code de Darkey est public, sous licence MIT : la bibliothèque de chiffrement, l'API, la CLI, l'application de bureau et ce site. Lisez-le, auditez-le, forkez-le, contribuez.",
+    "cta": "Rejoindre le projet sur GitHub",
+    "docs": "Commencer avec la documentation"
+  }
+}

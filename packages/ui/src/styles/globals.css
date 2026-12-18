@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+@source "../../../apps/**/*.{ts,tsx}";
+@source "../../../components/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-deep: var(--primary-deep);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --font-sans: "Geist Variable", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+@theme {
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+:root {
+  /* Dark is the only theme; `.dark` on <html> is kept for the `dark:` variants. */
+  color-scheme: dark;
+
+  /* Darkey palette */
+  --darkey-bg: #0b0809;
+  --darkey-surface: #151012;
+  --darkey-border: #2a1a1e;
+  --darkey-red: #e11d48;
+  --darkey-red-hover: #f43f5e;
+  --darkey-red-deep: #9f1239;
+  --darkey-text: #f5f0f1;
+  --darkey-muted: #a8949a;
+
+  --background: var(--darkey-bg);
+  --foreground: var(--darkey-text);
+  --card: var(--darkey-surface);
+  --card-foreground: var(--darkey-text);
+  --popover: var(--darkey-surface);
+  --popover-foreground: var(--darkey-text);
+  --primary: var(--darkey-red);
+  --primary-hover: var(--darkey-red-hover);
+  --primary-deep: var(--darkey-red-deep);
+  --primary-foreground: #ffffff;
+  --secondary: #1d1518;
+  --secondary-foreground: var(--darkey-text);
+  --muted: #1d1518;
+  --muted-foreground: var(--darkey-muted);
+  --accent: #241a1d;
+  --accent-foreground: var(--darkey-text);
+  --destructive: var(--darkey-red-hover);
+  --border: var(--darkey-border);
+  --input: #3a252b;
+  --ring: var(--darkey-red);
+  --chart-1: var(--darkey-red);
+  --chart-2: var(--darkey-red-hover);
+  --chart-3: var(--darkey-red-deep);
+  --chart-4: #fda4af;
+  --chart-5: var(--darkey-text);
+  --sidebar: var(--darkey-surface);
+  --sidebar-foreground: var(--darkey-text);
+  --sidebar-primary: var(--darkey-red);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #241a1d;
+  --sidebar-accent-foreground: var(--darkey-text);
+  --sidebar-border: var(--darkey-border);
+  --sidebar-ring: var(--darkey-red);
+  --radius: 0.625rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+.toaster [data-sonner-toast][data-styled="true"] [data-description] {
+  color: color-mix(
+    in oklab,
+    var(--popover-foreground) 78%,
+    transparent
+  ) !important;
+}
