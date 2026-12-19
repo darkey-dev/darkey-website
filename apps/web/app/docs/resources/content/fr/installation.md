@@ -1,78 +1,117 @@
 ---
 title: Installation
-description: Installer l'application de bureau Darkey (macOS, Windows, Linux), la CLI darkey et les skills pour vos agents.
+description: Installer l'app de bureau Darkey (macOS, Windows, Linux), la CLI darkey et les skills pour agents IA.
 ---
 
-Darkey s'installe en trois morceaux, à des places différentes :
+Il vous faut deux choses : l'**app de bureau**, qui garde le coffre et vous sert à tout gérer, et la **CLI `darkey`**, que vos agents utilisent. Les **skills** sont facultatives mais recommandées si vous travaillez avec un agent IA.
 
-| Morceau            | Pour qui           | Rôle                                                                                     |
-| ------------------ | ------------------ | ---------------------------------------------------------------------------------------- |
-| **App de bureau**  | Vous               | Le coffre : projets, secrets, agents, demandes d'accès, journal d'audit. Embarque l'API. |
-| **CLI `darkey`**   | Vos agents         | Lance les commandes avec les secrets, sans jamais les afficher.                          |
-| **Skills**         | Vos agents IA      | Apprennent à Claude Code, Cursor, Codex… à se servir de la CLI correctement.             |
+## L'app de bureau
 
-## 1. L'application de bureau
+Téléchargez l'installeur de votre système sur la page des versions : **[github.com/darkey-dev/darkey-desktop/releases/latest](https://github.com/darkey-dev/darkey-desktop/releases/latest)**.
 
-Téléchargez la dernière version sur la page des **[releases GitHub de darkey-desktop](https://github.com/darkey-dev/darkey-desktop/releases/latest)** :
-
-| Système                                | Fichier à prendre                                     |
-| -------------------------------------- | ----------------------------------------------------- |
-| macOS, Apple Silicon (M1, M2, M3, M4…) | `Darkey_<version>_aarch64.dmg`                        |
-| macOS, Intel                           | `Darkey_<version>_x64.dmg`                            |
-| Windows 10 / 11                        | `Darkey_<version>_x64-setup.exe` (ou le `.msi`)       |
-| Linux                                  | `.AppImage` (toutes distributions), `.deb` ou `.rpm`  |
-
-- **macOS** : ouvrez le `.dmg` et glissez **Darkey** dans **Applications**.
-- **Windows** : lancez l'installeur `.exe`.
-- **Linux** : `chmod +x Darkey_*.AppImage` puis lancez-le, ou `sudo apt install ./Darkey_*_amd64.deb`.
+| Système                               | Fichier                                              |
+| ------------------------------------- | ---------------------------------------------------- |
+| macOS, Apple Silicon (M1 et suivants) | `Darkey_…_aarch64.dmg`                               |
+| macOS, Intel                          | `Darkey_…_x64.dmg`                                   |
+| Windows                               | `Darkey_…_x64-setup.exe` ou `Darkey_…_x64_en-US.msi` |
+| Linux (Debian, Ubuntu)                | `Darkey_…_amd64.deb`                                 |
+| Linux (Fedora, openSUSE)              | `Darkey-….x86_64.rpm`                                |
+| Linux (toutes distributions)          | `Darkey_…_amd64.AppImage`                            |
 
 > [!WARNING]
-> Les builds de la version 0.1 ne sont **pas encore signés**. Au premier lancement, le système vous prévient :
->
-> - **macOS** : clic droit sur Darkey → **Ouvrir**, puis confirmez. Ou, dans un terminal : `xattr -dr com.apple.quarantine /Applications/Darkey.app`.
-> - **Windows** : SmartScreen → **Informations complémentaires** → **Exécuter quand même**.
+> Les installeurs de la version 0.1 ne sont **pas encore signés** par Apple ni par Microsoft. Votre système vous avertira au premier lancement : c'est attendu, voici comment passer outre.
 
-Au premier lancement, l'app vous guide en trois étapes (serveur, coffre, phrase de secours) : c'est détaillé dans le [démarrage rapide](/docs/quickstart).
+### macOS
 
-## 2. La CLI `darkey`
+1. Ouvrez le `.dmg` et glissez **Darkey** dans **Applications**.
+2. Au premier lancement, macOS refuse d'ouvrir une app non notariée. Faites un **clic droit** sur Darkey dans Applications, puis **Ouvrir**, et confirmez **Ouvrir**.
+3. Si macOS affiche « Darkey est endommagé », retirez l'attribut de quarantaine dans un terminal, puis relancez l'app :
 
-C'est elle que vos agents utilisent. Elle se compile avec [Rust](https://www.rust-lang.org/tools/install) (stable, `cargo` inclus) :
+```bash
+xattr -dr com.apple.quarantine /Applications/Darkey.app
+```
+
+### Windows
+
+1. Lancez `Darkey_…_x64-setup.exe` (ou le `.msi`).
+2. Si SmartScreen affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis **Exécuter quand même**.
+
+### Linux
+
+```bash
+# Debian, Ubuntu
+sudo apt install ./Darkey_*_amd64.deb
+
+# Fedora
+sudo dnf install ./Darkey-*.x86_64.rpm
+
+# AppImage, sans installation
+chmod +x Darkey_*_amd64.AppImage
+./Darkey_*_amd64.AppImage
+```
+
+## La CLI `darkey`
+
+La CLI est le seul outil dont l'agent se sert. Elle tient dans un binaire.
+
+### Binaire précompilé
+
+Téléchargez l'archive de votre système sur **[github.com/darkey-dev/darkey-cli/releases/latest](https://github.com/darkey-dev/darkey-cli/releases/latest)** :
+
+| Système             | Fichier                                     |
+| ------------------- | ------------------------------------------- |
+| Linux x86_64        | `darkey-…-x86_64-unknown-linux-gnu.tar.gz`  |
+| Linux ARM64         | `darkey-…-aarch64-unknown-linux-gnu.tar.gz` |
+| macOS Apple Silicon | `darkey-…-aarch64-apple-darwin.tar.gz`      |
+| macOS Intel         | `darkey-…-x86_64-apple-darwin.tar.gz`       |
+| Windows x86_64      | `darkey-…-x86_64-pc-windows-msvc.zip`       |
+
+Chaque archive a son fichier `.sha256`. Sur Linux et macOS :
+
+```bash
+shasum -a 256 -c darkey-*.tar.gz.sha256
+tar -xzf darkey-*.tar.gz
+sudo install darkey-*/darkey /usr/local/bin/
+# macOS uniquement, si le binaire est bloqué :
+xattr -d com.apple.quarantine /usr/local/bin/darkey
+```
+
+Sur Windows, décompressez le `.zip` et placez `darkey.exe` dans un dossier de votre `PATH`.
+
+### Depuis les sources
+
+Avec [Rust](https://www.rust-lang.org/tools/install) stable :
 
 ```bash
 cargo install --git https://github.com/darkey-dev/darkey-cli
-darkey --version
 ```
 
-La commande installée s'appelle `darkey`. Elle se connecte à l'API de l'app (ou à votre serveur) avec `darkey login`, voir le [démarrage rapide](/docs/quickstart#4-connecter-la-cli).
-
-## 3. Les skills pour vos agents
-
-Les [skills Darkey](https://github.com/darkey-dev/darkey-skills) apprennent à un agent IA à utiliser `darkey run`, le proxy, le serveur MCP et les demandes d'accès, et surtout ce qu'il ne doit **jamais** faire (afficher une valeur, la recopier, contourner un refus). Pour tous vos projets et tous les agents détectés :
+### Vérifier
 
 ```bash
+darkey --version
+darkey --help
+```
+
+La connexion de la CLI à votre coffre se fait plus tard, avec la commande que l'app vous donne à la création d'un agent : voir le [démarrage rapide](/docs/quickstart).
+
+## Les skills pour agents IA
+
+Les [skills Darkey](https://github.com/darkey-dev/darkey-skills) apprennent à Claude Code, Cursor, Codex et aux autres agents compatibles à utiliser `darkey run`, le proxy, le serveur MCP et les demandes d'accès, et ce qu'ils ne doivent jamais faire. Elles s'installent avec la CLI [`skills`](https://github.com/vercel-labs/skills) (Node.js requis) :
+
+```bash
+# Toutes les skills, pour les agents détectés dans le projet
+npx skills add darkey-dev/darkey-skills
+
+# Seulement pour Claude Code
+npx skills add darkey-dev/darkey-skills --agent claude-code
+
+# Pour tous vos projets et tous vos agents, sans questions
 npx skills add darkey-dev/darkey-skills --global --all -y
 ```
 
-Ou seulement pour Claude Code : `npx skills add darkey-dev/darkey-skills --agent claude-code --global`.
+Le détail est dans [Agents IA et skills](/docs/ai-agents).
 
-## Sans l'application : l'API seule
+## Le serveur, si vous en voulez un
 
-Pour garder le coffre sur un serveur (VPS, Docker), installez `darkey-api` à la place de l'app et connectez-y l'app et la CLI : voir [Auto-hébergement](/docs/self-hosting). En local, sans app :
-
-```bash
-cargo install --git https://github.com/darkey-dev/darkey-api
-darkey-api
-```
-
-Elle écoute sur `127.0.0.1:7700`, **en HTTPS uniquement**, et affiche au démarrage l'**empreinte SHA-256** de son certificat auto-signé, que la CLI épingle.
-
-## Depuis les sources
-
-```bash
-git clone https://github.com/darkey-dev/darkey-desktop.git
-cd darkey-desktop
-pnpm install
-pnpm tauri build --bundles app   # macOS ; ou pnpm tauri dev pour développer
-```
-
-Il faut Node 22+, pnpm et Rust stable, plus, sous Linux, `libwebkit2gtk-4.1-dev` et `librsvg2-dev`.
+Rien à installer si le coffre reste sur votre ordinateur : l'app embarque l'API. Pour un coffre partagé sur un VPS, voir [Serveur distant](/docs/remote-server).

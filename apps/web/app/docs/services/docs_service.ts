@@ -9,8 +9,19 @@ import type { DocHeading, DocLink, DocPage, DocSection } from '#docs/types/docs_
 /** Sidebar order. Each slug is a Markdown file under resources/content/<locale>/. */
 export const DOC_SECTIONS = [
   { key: 'start', slugs: ['introduction', 'installation', 'quickstart'] },
-  { key: 'guides', slugs: ['concepts', 'cli', 'api'] },
-  { key: 'operations', slugs: ['security', 'self-hosting'] },
+  {
+    key: 'guides',
+    slugs: [
+      'concepts',
+      'desktop-app',
+      'file-secrets',
+      'access-requests',
+      'ai-agents',
+      'cli',
+      'remote-server',
+    ],
+  },
+  { key: 'operations', slugs: ['security', 'self-hosting', 'api'] },
 ] as const
 
 export const DEFAULT_DOC_SLUG = 'introduction'

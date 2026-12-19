@@ -6,6 +6,8 @@ export interface NavItem {
   external?: boolean
 }
 
+export const DESKTOP_DOWNLOAD_URL = 'https://github.com/darkey-dev/darkey-desktop/releases/latest'
+
 export const GITHUB_REPOS = [
   'darkey-core',
   'darkey-api',

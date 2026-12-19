@@ -1,161 +1,233 @@
 ---
 title: CLI
-description: La commande darkey - login, run, proxy, mcp, keys et request, pour donner un secret à un agent sans le lui montrer.
+description: Référence de la commande darkey - chaque commande et chaque option, de login à run, proxy, mcp, keys et request.
 ---
 
-> [!NOTE]
-> Installation : `cargo install --git https://github.com/darkey-dev/darkey-cli`. Darkey est en version 0.1 : `darkey --help` et `darkey <commande> --help` font foi.
+La CLI `darkey` est l'outil de l'**agent** : elle récupère les secrets avec le token d'agent et les injecte là où ils servent, sans jamais les afficher. Le propriétaire, lui, gère le coffre depuis l'[app de bureau](/docs/desktop-app). `darkey --help` et `darkey <commande> --help` font foi.
 
-Mettre une clé dans les variables d'environnement **du shell de l'agent** ne suffit pas : l'agent peut lancer `env` ou `echo $CLE`. Darkey propose trois modes d'accès, du plus simple au plus sûr.
+## Vue d'ensemble
 
-| Mode           | L'agent voit la clé ?                                    | Quand l'utiliser                                              |
-| -------------- | -------------------------------------------------------- | ------------------------------------------------------------- |
-| `darkey run`   | Non, mais le programme enfant l'a dans son environnement | Scripts et outils qui lisent une variable d'environnement     |
-| `darkey proxy` | Jamais                                                   | Appels HTTP vers une API (OpenAI, Anthropic, GitHub, Stripe…) |
-| `darkey mcp`   | Jamais                                                   | Agents compatibles MCP (Claude, Cursor…)                      |
+| Commande                                           | Rôle                                                                         |
+| -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `darkey login`                                     | Enregistre le serveur, l'empreinte de son certificat et le token d'agent.    |
+| `darkey logout`                                    | Oublie les tokens enregistrés.                                               |
+| `darkey status`                                    | Affiche la configuration et vérifie la connexion au serveur.                 |
+| `darkey me`                                        | L'agent, ses projets et ses clés accordées une à une, avec leur échéance.    |
+| `darkey keys`                                      | Tous les projets et les noms de leurs clés (permission « Lister les clés »). |
+| `darkey request`                                   | Demande au propriétaire l'accès à une clé ou à un projet.                    |
+| `darkey run`                                       | Lance une commande avec les secrets dans son environnement, sortie masquée.  |
+| `darkey proxy`                                     | Proxy HTTP local qui ajoute la clé aux requêtes vers des hôtes autorisés.    |
+| `darkey mcp`                                       | Serveur MCP sur l'entrée et la sortie standard.                              |
+| `darkey owner` / `projects` / `secrets` / `agents` | Commandes de dépannage du propriétaire.                                      |
+
+Option commune à toutes les commandes : `--config <PATH>`, le fichier de configuration à utiliser.
 
 ## darkey login
 
-Relie la CLI à une API Darkey, locale ou distante.
-
 ```bash
-darkey login --server https://127.0.0.1:7700 --fingerprint <empreinte SHA-256>
+darkey login --server https://127.0.0.1:7700 --fingerprint 3f1c…e9
+# Agent token: (saisie masquée)
 ```
 
-La commande complète, avec l'adresse et l'empreinte, est affichée par l'app à la création d'un agent et dans **Réglages → Connecter la CLI** : copiez-la telle quelle.
+La commande complète, avec votre serveur et son empreinte, est donnée par l'app : dans la fenêtre du token à la création d'un agent, et dans **« Réglages » → « Connecter la CLI »**.
 
-- `--server` : l'adresse de l'API (`https://` obligatoire, TLS 1.3 uniquement).
-- `--fingerprint` : l'empreinte SHA-256 du certificat. La CLI **épingle** ce certificat : pas besoin d'autorité de certification en local, et un certificat substitué est refusé. Sans `--fingerprint`, le certificat doit être reconnu par le système (serveur avec Let's Encrypt, par exemple).
-- `--project` : projet par défaut de `run`, `proxy` et `mcp`.
-- Le token d'agent est demandé de façon interactive (saisie masquée), pour ne pas apparaître dans l'historique du shell. `--token-stdin` le lit sur l'entrée standard.
+| Option                   | Rôle                                                                                                                                                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--server <URL>`         | Adresse du serveur, en `https://` obligatoirement. Obligatoire.                                                                                                                                                 |
+| `--fingerprint <SHA256>` | Empreinte SHA-256 du certificat du serveur. Le certificat est alors **épinglé** : seule cette empreinte est acceptée. Sans elle, le certificat doit être reconnu par les autorités du système (Let's Encrypt…). |
+| `--token <TOKEN>`        | Le token d'agent en argument. À éviter : il reste dans l'historique du shell.                                                                                                                                   |
+| `--token-stdin`          | Lit le token sur l'entrée standard (scripts, CI).                                                                                                                                                               |
+| `--project <ID>`         | Projet par défaut pour `run`, `proxy`, `mcp` et `request`.                                                                                                                                                      |
 
-`darkey status` vérifie ensuite la connexion et l'état du coffre, `darkey me` affiche l'agent, ses projets et ses clés accordées une à une, avec la fin des accès temporaires. `darkey logout` oublie le token.
+Sans `--token` ni `--token-stdin`, le token est demandé sans écho. La CLI vérifie que le serveur répond avant d'enregistrer quoi que ce soit, et n'accepte que TLS 1.3.
 
-## darkey run
+### Configuration
 
-Lance une commande avec les secrets d'un projet injectés **uniquement dans son environnement**.
+La configuration est écrite dans `~/.config/darkey/config.toml` (ou `$XDG_CONFIG_HOME/darkey/`, ou `$DARKEY_CONFIG`, ou `--config`), avec les droits `0600` dans un dossier `0700`. La CLI refuse de lire un fichier accessible à d'autres utilisateurs.
 
-```bash
-darkey run --project <id-du-projet> -- python script.py
-darkey run --project <id-du-projet> --only OPENAI_API_KEY -- python script.py
-```
+Ces variables remplacent les valeurs du fichier, ce qui est utile en CI. Elles ne sont jamais transmises aux commandes lancées par `darkey run`.
 
-`--project` prend l'**identifiant** du projet (copiable depuis l'app, ou affiché par `darkey keys`). `--only` limite l'injection à certains secrets.
+| Variable             | Remplace                   |
+| -------------------- | -------------------------- |
+| `DARKEY_SERVER`      | `--server`                 |
+| `DARKEY_FINGERPRINT` | `--fingerprint`            |
+| `DARKEY_TOKEN`       | le token d'agent           |
+| `DARKEY_PROJECT`     | le projet par défaut       |
+| `DARKEY_CONFIG`      | le chemin de configuration |
 
-- Les secrets ne passent jamais par le shell parent : l'agent qui a lancé la commande ne les a pas.
-- La sortie standard et la sortie d'erreur du programme passent par un **filtre de masquage** : toute occurrence d'une valeur de secret, y compris encodée en base64 ou en URL, est remplacée par `[darkey:NOM_DU_SECRET]`.
+Si le certificat du serveur change (par exemple après une réinstallation), son empreinte change : refaites `darkey login`.
+
+## darkey status
 
 ```text
-$ darkey run --project 6d0c… -- sh -c 'echo $OPENAI_API_KEY'
-[darkey:OPENAI_API_KEY]
+$ darkey status
+config:      /home/vous/.config/darkey/config.toml
+server:      https://127.0.0.1:7700
+certificate: pinned sha256 3f1c…e9
+agent token: set
+owner:       no session
+project:     (not set)
+vault:       reachable, initialized, unlocked
 ```
 
-Un **secret fichier** (`.p8`, `.p12`, `.pem`, compte de service `.json`…) est écrit dans un dossier temporaire privé (droits `0600`), et la variable contient son **chemin**, par exemple `ASC_API_KEY=/tmp/darkey-…/AuthKey_ABC123.p8`. Le dossier est supprimé à la fin de la commande.
-
-> [!NOTE]
-> Limite assumée : un programme enfant malveillant peut toujours lire son propre environnement et faire ce qu'il veut de la valeur. Quand c'est possible, préférez le proxy.
-
-## darkey proxy
-
-Démarre un **proxy d'injection local**. L'agent appelle le proxy, et c'est Darkey qui ajoute l'en-tête d'authentification avant de relayer la requête en HTTPS.
+## darkey me
 
 ```text
-agent ──HTTP──▶ localhost:7777/openai/v1/chat/completions
-                       │  Darkey ajoute « Authorization: Bearer <clé> »
-                       ▼
-                api.openai.com (HTTPS)
+$ darkey me
+agent:    ci (3b1f…)
+projects:
+  ios  6d0c…  permanent
+secrets (granted one by one, the rest of their project stays closed):
+  billing/STRIPE_SECRET_KEY  91aa…  until 1766150000 (in 42m)
 ```
-
-```bash
-darkey proxy --project <id-du-projet>
-```
-
-Côté agent, il suffit de changer l'URL de base de l'API :
-
-```bash
-OPENAI_BASE_URL=http://localhost:7777/openai/v1 python agent.py
-```
-
-- L'agent n'a **jamais** la clé, même dans son environnement.
-- Chaque route du proxy est liée à un **hôte de destination autorisé** (liste blanche) : l'agent ne peut pas faire envoyer la clé vers un serveur à lui.
-- Modèles intégrés pour les API courantes (OpenAI, Anthropic, GitHub, Stripe…), et configuration libre pour les autres.
-
-## darkey mcp
-
-Démarre un **serveur MCP** (Model Context Protocol) pour les agents qui le prennent en charge : Claude, Cursor, etc.
-
-```bash
-darkey mcp --project <id-du-projet>
-```
-
-Exemple de configuration côté client MCP :
-
-```json
-{
-  "mcpServers": {
-    "darkey": {
-      "command": "darkey",
-      "args": ["mcp", "--project", "<id-du-projet>"]
-    }
-  }
-}
-```
-
-Outils exposés :
-
-| Outil                      | Rôle                                                                        |
-| -------------------------- | --------------------------------------------------------------------------- |
-| `list_secrets`             | Liste les **noms** des secrets disponibles, jamais les valeurs.             |
-| `run_with_secrets`         | Lance une commande avec des secrets injectés (comme `darkey run`).          |
-| `http_request_with_secret` | Fait une requête HTTP avec un secret ajouté (comme le proxy).               |
-| `list_keys`                | Tous les projets et le nom de leurs clés (comme `darkey keys`).             |
-| `request_access`           | Demande l'accès à une clé ou à un projet (comme `darkey request`).          |
-| `access_status`            | Suit une demande : en attente, autorisée (jusqu'à quand), refusée, expirée. |
-| `whoami`                   | L'agent, ses projets et ses clés accordées (comme `darkey me`).             |
-
-**Aucun outil ne renvoie une valeur en clair.**
 
 ## darkey keys
 
-Liste **tous les projets** et le **nom** de leurs clés, jamais leur valeur, en marquant d'un ✓ celles que l'agent peut déjà utiliser, avec la fin de l'accès. C'est ce qui permet à l'agent de trouver lui-même le nom exact à demander.
-
-```text
-$ darkey keys
-GLOBAL  (f562…)  some keys
-  • CLOUDFLARE_API_KEY  ✓ until 1805466987 (in 89d23h)
-  • DOKPLOY_API_KEY
-  • SENTRY_TOKEN
-
-billing  (91aa…)  no access
-  • STRIPE_KEY
-Ask for a key with: darkey request --project <PROJECT> --secret <NAME> --reason "…" --wait
+```bash
+darkey keys [--project <nom|id>]
 ```
 
-`--project <nom ou id>` limite la liste à un projet. Réservé aux agents créés avec la permission **Lister les clés** (`keys.list`) ; sans elle, la commande est refusée.
+Liste tous les projets du coffre et les **noms** de leurs clés, en marquant ce que l'agent peut déjà utiliser. Jamais de valeur. Nécessite un agent créé avec la permission **« Lister les clés »** (`keys.list`). Exemple de sortie dans [Demandes d'accès](/docs/access-requests#1-trouver-la-cle-darkey-keys).
+
+| Option                | Rôle                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `--project <nom\|id>` | N'affiche qu'un projet (identifiant ou nom exact, sinon sans tenir compte de la casse). |
 
 ## darkey request
 
-Demande au propriétaire l'accès à **une clé** (ou, exceptionnellement, à un projet entier), avec une raison. Le propriétaire répond dans une fenêtre de l'app de bureau et choisit la durée.
-
 ```bash
-darkey request --project GLOBAL --secret STRIPE_KEY \
-  --reason "Synchroniser les prix Stripe, comme demandé." --ttl 1h --wait
-# approved	until 1766150000 (in 1h)
-# Use it with: darkey run --project f562… --only STRIPE_KEY -- <command>
+darkey request --project <nom|id> [--secret <NOM>] --reason "…" [--ttl 1h] [--wait]
+darkey request --id <id> [--wait]
 ```
 
-- `--project` : nom ou identifiant ; `--secret` : nom exact de la clé. **Sans `--secret`**, la demande porte sur le **projet entier** : à réserver aux tâches qui ont besoin de beaucoup de ses clés.
-- `--reason` : 1 à 500 caractères, affichés tels quels au propriétaire et conservés dans le journal d'audit.
-- `--ttl` : durée **proposée** (`30m`, `1h`, `1d`, `2w`… jusqu'à `90d`). Le propriétaire choisit la durée réelle : 1 h, 8 h, 24 h, 7 j, 30 j ou 90 j.
-- `--wait` attend la réponse (10 minutes au plus) : code de sortie **0** autorisé, **3** refusé, **4** expiré. Sans `--wait`, la commande affiche l'identifiant de la demande ; `darkey request --id <id> --wait` la suit.
-- Un « oui » pour une clé n'ouvre **que cette clé**. Au plus 3 demandes en attente par agent.
+| Option                | Rôle                                                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `--project <nom\|id>` | Le projet. Par défaut : celui de la configuration.                                                              |
+| `--secret <NOM>`      | La clé demandée. Sans elle, la demande porte sur le **projet entier**.                                          |
+| `--reason "…"`        | La raison, 1 à 500 caractères, lue par le propriétaire. Obligatoire pour une nouvelle demande.                  |
+| `--ttl <durée>`       | Durée proposée : `30m`, `1h`, `2h30m`, `1d`, `2w`, `90d` ou des secondes, de 1 min à 90 jours. Par défaut `1h`. |
+| `--wait`              | Attend la réponse (10 minutes au plus).                                                                         |
+| `--id <id>`           | Consulte (ou attend) une demande existante.                                                                     |
 
-## Commandes du propriétaire
+Codes de sortie avec `--wait` : **0** autorisé, **3** refusé, **4** expiré, **1** erreur. Le fonctionnement complet est dans [Demandes d'accès](/docs/access-requests).
 
-Pour automatiser sans l'app : `darkey owner unlock` ouvre une session propriétaire, puis `darkey projects`, `darkey secrets` et `darkey agents` gèrent projets, secrets (jamais affichés) et agents. Par exemple :
+## darkey run
 
 ```bash
-darkey agents create --name ci --project <id> --permission keys.list --ttl-secs 86400
+darkey run [--project <ID>] [--only <NOM>]... -- <commande> [arguments…]
 ```
 
-Ces commandes ne doivent **jamais** être lancées par un agent : elles sont réservées au propriétaire du coffre.
+| Option           | Rôle                                                                 |
+| ---------------- | -------------------------------------------------------------------- |
+| `--project <ID>` | L'**identifiant** du projet. Par défaut : celui de la configuration. |
+| `--only <NOM>`   | N'injecte que ce secret. Répétable.                                  |
+
+```bash
+darkey run --project 6d0c2a4e-… -- python script.py
+darkey run --only OPENAI_API_KEY --only GITHUB_TOKEN -- npm test
+```
+
+- Les secrets texte deviennent des variables d'environnement **du seul processus enfant**. Le shell parent n'est pas modifié et rien n'est affiché.
+- Les secrets fichiers deviennent des **chemins** vers une copie temporaire, supprimée à la fin de la commande (voir [Secrets fichiers](/docs/file-secrets)).
+- Les sorties standard et d'erreur passent par un **filtre de masquage** : toute occurrence d'une valeur, de son encodage base64 (standard ou URL, avec ou sans `=`, y compris au milieu d'un en-tête `Basic`) ou de son encodage URL est remplacée par `[darkey:NOM]`, même coupée entre deux écritures.
+- Le code de sortie de la commande est renvoyé tel quel ; si elle est tuée par un signal, `128 + signal`. `SIGTERM`, `SIGHUP`, `SIGUSR1` et `SIGUSR2` lui sont relayés.
+- Les variables `DARKEY_*` sont retirées de son environnement.
+- Avec seulement certaines clés d'un projet accordées, seules celles-là sont injectées.
+- Sans accès au projet, `darkey run` sort avec le code 1 et propose la commande `darkey request` à lancer.
+
+```text
+$ darkey run --project 6d0c2a4e-… -- sh -c 'echo $OPENAI_API_KEY'
+[darkey:OPENAI_API_KEY]
+```
+
+> [!NOTE]
+> Le programme lancé a la vraie valeur dans son environnement : un programme malveillant peut la lire. Le masquage évite les fuites accidentelles. Pour des appels HTTP, préférez le proxy.
+
+## darkey proxy
+
+```bash
+darkey proxy [--listen 127.0.0.1:7777] [--project <ID>]
+```
+
+| Option            | Rôle                                                                   |
+| ----------------- | ---------------------------------------------------------------------- |
+| `--listen <ADDR>` | Adresse d'écoute, de bouclage uniquement. Par défaut `127.0.0.1:7777`. |
+| `--project <ID>`  | L'identifiant du projet. Par défaut : celui de la configuration.       |
+
+L'agent appelle le proxy local en HTTP ; le proxy ajoute l'en-tête d'authentification et relaie en HTTPS vers l'hôte autorisé de la route. **La clé ne quitte jamais le processus `darkey`.**
+
+```bash
+export OPENAI_BASE_URL=http://127.0.0.1:7777/openai/v1
+export OPENAI_API_KEY=inutilise        # le SDK en exige une ; le proxy la remplace
+export ANTHROPIC_BASE_URL=http://127.0.0.1:7777/anthropic
+curl http://127.0.0.1:7777/github/user
+```
+
+Routes intégrées :
+
+| Préfixe      | Hôte autorisé               | En-tête ajouté                                |
+| ------------ | --------------------------- | --------------------------------------------- |
+| `/openai`    | `https://api.openai.com`    | `Authorization: Bearer {{OPENAI_API_KEY}}`    |
+| `/anthropic` | `https://api.anthropic.com` | `x-api-key: {{ANTHROPIC_API_KEY}}`            |
+| `/github`    | `https://api.github.com`    | `Authorization: Bearer {{GITHUB_TOKEN}}`      |
+| `/stripe`    | `https://api.stripe.com`    | `Authorization: Bearer {{STRIPE_SECRET_KEY}}` |
+
+Routes personnalisées, dans `config.toml` :
+
+```toml
+[proxy]
+presets = ["openai", "anthropic"]   # absent = toutes ; [] = aucune
+
+[[proxy.routes]]
+prefix = "/mistral"
+upstream = "https://api.mistral.ai"
+headers = { Authorization = "Bearer {{MISTRAL_API_KEY}}" }
+```
+
+Règles appliquées :
+
+- **Liste blanche stricte** : une requête ne part que vers l'hôte de sa route. Un chemin sans route répond 404 ; `..`, `%2e`, `%2f` et `\` sont refusés.
+- Les redirections ne sont **pas suivies** : elles sont renvoyées telles quelles à l'agent.
+- Les en-têtes `Authorization` envoyés par l'agent sont supprimés avant l'injection.
+- Les amonts doivent être en `https://` (`http://` seulement vers `localhost`).
+- Les réponses (corps et en-têtes) sont masquées comme avec `darkey run`.
+- Le proxy n'accepte qu'un en-tête `Host` local et refuse les requêtes d'un navigateur venant d'une autre origine.
+- Les secrets sont redemandés au serveur à chaque requête : une révocation prend effet immédiatement.
+- Seuls les secrets **texte** sont injectables. Pour un fichier, utilisez `darkey run`.
+
+> [!NOTE]
+> Le proxy n'authentifie pas ses clients : tout processus local peut s'en servir (sans voir la clé) et consommer votre quota sur les API autorisées.
+
+## darkey mcp
+
+```bash
+darkey mcp [--project <ID>]
+```
+
+Serveur MCP sur l'entrée et la sortie standard, avec les outils `list_secrets`, `run_with_secrets`, `http_request_with_secret`, `list_keys`, `request_access`, `access_status` et `whoami`. `--project` est le projet par défaut des outils. Configuration pour Claude Code, Cursor et Codex : [Agents IA et skills](/docs/ai-agents#3-ajouter-le-serveur-mcp).
+
+## Commandes propriétaire
+
+L'app de bureau est l'outil du propriétaire ; ces commandes servent au dépannage et aux scripts. Elles utilisent le serveur enregistré par `darkey login` (ou `DARKEY_SERVER` et `DARKEY_FINGERPRINT`) et une **session propriétaire** de 12 heures, ouverte avec `darkey owner unlock`.
+
+| Commande                                                                                          | Rôle                                                                                                             |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `darkey owner init`                                                                               | Crée le coffre et affiche la phrase de secours, une seule fois.                                                  |
+| `darkey owner unlock`                                                                             | Déverrouille le coffre (mot de passe demandé sans écho) et enregistre la session.                                |
+| `darkey owner lock`                                                                               | Verrouille le coffre sur le serveur et oublie la session.                                                        |
+| `darkey projects list`                                                                            | Liste les projets.                                                                                               |
+| `darkey projects create <NOM>`                                                                    | Crée un projet.                                                                                                  |
+| `darkey projects delete <ID>`                                                                     | Supprime un projet et ses secrets.                                                                               |
+| `darkey secrets list [--project <ID>]`                                                            | Nom, type, nom de fichier, taille et date. Jamais de valeur.                                                     |
+| `darkey secrets set [--project <ID>] <NOM>`                                                       | Écrit un secret texte, lu sur l'entrée standard ou demandé sans écho.                                            |
+| `darkey secrets set [--project <ID>] <NOM> --file <PATH> [--filename <NOM>]`                      | Écrit un secret fichier (1 Mio au plus).                                                                         |
+| `darkey secrets rm [--project <ID>] <NOM>`                                                        | Supprime un secret.                                                                                              |
+| `darkey agents list`                                                                              | Liste les agents, leurs projets et la fin des accès temporaires.                                                 |
+| `darkey agents create --name <NOM> [--project <ID>]... [--ttl-secs <N>] [--permission keys.list]` | Crée un agent ; le token est affiché une seule fois. Sans `--project`, l'agent passera par des demandes d'accès. |
+| `darkey agents revoke <ID>`                                                                       | Révoque un agent.                                                                                                |
+
+```bash
+printf %s "$VALEUR" | darkey secrets set --project 6d0c2a4e-… OPENAI_API_KEY
+```
+
+Il n'existe volontairement **aucune** commande qui affiche la valeur d'un secret.

@@ -19,7 +19,8 @@
     "release": "MIT · v0.1 en développement",
     "copy": "Copier",
     "copied": "Copié",
-    "installLabel": "Installer la CLI"
+    "installLabel": "Installer la CLI",
+    "ctaDownload": "Télécharger l'app"
   },
   "terminal": {
     "title": "terminal",

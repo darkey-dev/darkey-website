@@ -3,6 +3,7 @@ import { Link } from '@adonisjs/inertia/react'
 
 import { LogoMark } from '#common/ui/components/app_logo'
 import { KEY, PixelArt } from '#common/ui/components/pixel_art'
+import { DESKTOP_DOWNLOAD_URL } from '#common/ui/config/navigation.config'
 import usePageProps from '#common/ui/hooks/use_page_props'
 import { useTranslation } from '#common/ui/hooks/use_translation'
 import {
@@ -68,7 +69,15 @@ export default function Hero() {
           </p>
           <div className="grid min-w-0 gap-3">
             <div className="flex flex-wrap gap-2.5">
-              <Link route="docs.index" className={primaryButtonClass}>
+              <a
+                href={DESKTOP_DOWNLOAD_URL}
+                target="_blank"
+                rel="noreferrer"
+                className={primaryButtonClass}
+              >
+                {t('marketing.hero.ctaDownload')}
+              </a>
+              <Link route="docs.index" className={outlineButtonClass}>
                 {t('marketing.hero.ctaDocs')}
               </Link>
               <a href={githubUrl} target="_blank" rel="noreferrer" className={outlineButtonClass}>
