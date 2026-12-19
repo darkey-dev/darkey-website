@@ -20,15 +20,15 @@ Un agent IA a besoin de clés d'API pour travailler : OpenAI, Anthropic, GitHub,
 | ---------------- | ---------------------------------------------------------------------- |
 | `darkey-core`    | Bibliothèque Rust : chiffrement, modèle de données, phrase de secours. |
 | `darkey-api`     | Serveur HTTPS (axum + rustls), en local ou sur un VPS / Docker.        |
-| `darkey-cli`     | La commande `darkey` : `run`, proxy local, serveur MCP.                |
-| `darkey-desktop` | Application de bureau (Tauri 2) qui embarque l'API en mode local.      |
+| `darkey-cli`     | La commande `darkey` : `run`, proxy local, serveur MCP, demandes d'accès. |
+| `darkey-desktop` | Application de bureau (Tauri 2) : gère tout, et embarque l'API en local. |
 | `darkey-website` | Ce site : vitrine et documentation.                                    |
 
 Tous les dépôts sont publics sur [GitHub](https://github.com/darkey-dev), sous licence **MIT**.
 
 ## Par où commencer ?
 
-1. [Installation](/docs/installation) : récupérer l'API et la CLI.
-2. [Démarrage rapide](/docs/quickstart) : créer un coffre, un projet, un secret et un agent.
+1. [Installation](/docs/installation) : l'[app de bureau](https://github.com/darkey-dev/darkey-desktop/releases/latest) (macOS, Windows, Linux), la CLI `darkey` et les skills pour vos agents.
+2. [Démarrage rapide](/docs/quickstart) : créer le coffre, ranger une clé, connecter un agent et répondre à ses demandes d'accès.
 3. [Concepts](/docs/concepts) : comprendre coffre, projets, secrets, agents et audit.
 4. [Sécurité](/docs/security) : le modèle de menaces, et ce que Darkey ne protège **pas**.

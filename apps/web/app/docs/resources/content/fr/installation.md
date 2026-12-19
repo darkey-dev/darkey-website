@@ -1,61 +1,78 @@
 ---
 title: Installation
-description: Installer l'API Darkey et la CLI, en local ou sur un serveur.
+description: Installer l'application de bureau Darkey (macOS, Windows, Linux), la CLI darkey et les skills pour vos agents.
 ---
 
+Darkey s'installe en trois morceaux, à des places différentes :
+
+| Morceau            | Pour qui           | Rôle                                                                                     |
+| ------------------ | ------------------ | ---------------------------------------------------------------------------------------- |
+| **App de bureau**  | Vous               | Le coffre : projets, secrets, agents, demandes d'accès, journal d'audit. Embarque l'API. |
+| **CLI `darkey`**   | Vos agents         | Lance les commandes avec les secrets, sans jamais les afficher.                          |
+| **Skills**         | Vos agents IA      | Apprennent à Claude Code, Cursor, Codex… à se servir de la CLI correctement.             |
+
+## 1. L'application de bureau
+
+Téléchargez la dernière version sur la page des **[releases GitHub de darkey-desktop](https://github.com/darkey-dev/darkey-desktop/releases/latest)** :
+
+| Système                                | Fichier à prendre                                     |
+| -------------------------------------- | ----------------------------------------------------- |
+| macOS, Apple Silicon (M1, M2, M3, M4…) | `Darkey_<version>_aarch64.dmg`                        |
+| macOS, Intel                           | `Darkey_<version>_x64.dmg`                            |
+| Windows 10 / 11                        | `Darkey_<version>_x64-setup.exe` (ou le `.msi`)       |
+| Linux                                  | `.AppImage` (toutes distributions), `.deb` ou `.rpm`  |
+
+- **macOS** : ouvrez le `.dmg` et glissez **Darkey** dans **Applications**.
+- **Windows** : lancez l'installeur `.exe`.
+- **Linux** : `chmod +x Darkey_*.AppImage` puis lancez-le, ou `sudo apt install ./Darkey_*_amd64.deb`.
+
 > [!WARNING]
-> Darkey est en version 0.1, en cours de développement. Il n'y a pas encore de binaires publiés : l'installation se fait depuis les sources. Les canaux de distribution prévus sont listés en bas de page.
+> Les builds de la version 0.1 ne sont **pas encore signés**. Au premier lancement, le système vous prévient :
+>
+> - **macOS** : clic droit sur Darkey → **Ouvrir**, puis confirmez. Ou, dans un terminal : `xattr -dr com.apple.quarantine /Applications/Darkey.app`.
+> - **Windows** : SmartScreen → **Informations complémentaires** → **Exécuter quand même**.
 
-## Prérequis
+Au premier lancement, l'app vous guide en trois étapes (serveur, coffre, phrase de secours) : c'est détaillé dans le [démarrage rapide](/docs/quickstart).
 
-- [Rust](https://www.rust-lang.org/tools/install) stable (édition 2024) et `cargo`.
-- `git`.
-- Optionnel : [Docker](https://docs.docker.com/get-docker/) pour faire tourner l'API dans un conteneur.
+## 2. La CLI `darkey`
 
-## L'API (`darkey-api`)
-
-L'API est le cœur du système : c'est elle qui garde le coffre chiffré et répond à la CLI.
-
-```bash
-git clone https://github.com/darkey-dev/darkey-api.git
-cd darkey-api
-cargo run --release
-```
-
-Par défaut, elle écoute sur `127.0.0.1:7700`, **en HTTPS uniquement**, et range ses données dans `./darkey-data`. Au premier démarrage, sans certificat fourni, elle génère un certificat auto-signé pour `localhost` et affiche son **empreinte SHA-256** : notez-la, la CLI s'en sert pour épingler le certificat.
-
-| Variable                             | Défaut           | Rôle                                                         |
-| ------------------------------------ | ---------------- | ------------------------------------------------------------ |
-| `DARKEY_ADDR`                        | `127.0.0.1:7700` | Adresse d'écoute                                             |
-| `DARKEY_DATA_DIR`                    | `./darkey-data`  | Base SQLite et certificat généré                             |
-| `DARKEY_TLS_CERT` / `DARKEY_TLS_KEY` | (vide)           | Certificat PEM. Sans eux, un certificat auto-signé est créé. |
-
-Pour un serveur ou un conteneur, voir [Auto-hébergement](/docs/self-hosting).
-
-## La CLI (`darkey-cli`)
+C'est elle que vos agents utilisent. Elle se compile avec [Rust](https://www.rust-lang.org/tools/install) (stable, `cargo` inclus) :
 
 ```bash
-cargo install --git https://github.com/darkey-dev/darkey-cli.git
-darkey --help
+cargo install --git https://github.com/darkey-dev/darkey-cli
+darkey --version
 ```
 
-La commande installée s'appelle `darkey`.
+La commande installée s'appelle `darkey`. Elle se connecte à l'API de l'app (ou à votre serveur) avec `darkey login`, voir le [démarrage rapide](/docs/quickstart#4-connecter-la-cli).
 
-## L'application de bureau
+## 3. Les skills pour vos agents
 
-L'application `darkey-desktop` (Tauri 2) embarquera l'API en mode local et permettra de gérer projets, secrets, agents et journal d'audit sans ligne de commande. Pour la lancer depuis les sources :
+Les [skills Darkey](https://github.com/darkey-dev/darkey-skills) apprennent à un agent IA à utiliser `darkey run`, le proxy, le serveur MCP et les demandes d'accès, et surtout ce qu'il ne doit **jamais** faire (afficher une valeur, la recopier, contourner un refus). Pour tous vos projets et tous les agents détectés :
+
+```bash
+npx skills add darkey-dev/darkey-skills --global --all -y
+```
+
+Ou seulement pour Claude Code : `npx skills add darkey-dev/darkey-skills --agent claude-code --global`.
+
+## Sans l'application : l'API seule
+
+Pour garder le coffre sur un serveur (VPS, Docker), installez `darkey-api` à la place de l'app et connectez-y l'app et la CLI : voir [Auto-hébergement](/docs/self-hosting). En local, sans app :
+
+```bash
+cargo install --git https://github.com/darkey-dev/darkey-api
+darkey-api
+```
+
+Elle écoute sur `127.0.0.1:7700`, **en HTTPS uniquement**, et affiche au démarrage l'**empreinte SHA-256** de son certificat auto-signé, que la CLI épingle.
+
+## Depuis les sources
 
 ```bash
 git clone https://github.com/darkey-dev/darkey-desktop.git
 cd darkey-desktop
 pnpm install
-pnpm tauri dev
+pnpm tauri build --bundles app   # macOS ; ou pnpm tauri dev pour développer
 ```
 
-## Distribution prévue
-
-- Binaires sur GitHub Releases (macOS, Linux, Windows).
-- Homebrew.
-- `cargo install darkey-cli` depuis crates.io.
-- Image Docker pour `darkey-api`.
-- Installeurs Tauri pour l'application de bureau.
+Il faut Node 22+, pnpm et Rust stable, plus, sous Linux, `libwebkit2gtk-4.1-dev` et `librsvg2-dev`.

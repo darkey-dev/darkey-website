@@ -6,27 +6,29 @@ import { eyebrowClass } from '#marketing/ui/components/section_heading'
 
 const CHIPS = ['Rust 2024', 'MIT', 'v0.1']
 
-const STEPS = [
+const RELEASES_URL = 'https://github.com/darkey-dev/darkey-desktop/releases/latest'
+
+const STEPS: { key: 'app' | 'cli' | 'run'; code: readonly string[]; href?: string }[] = [
   {
-    key: 'api',
-    code: [
-      'git clone https://github.com/darkey-dev/darkey-api.git',
-      'cd darkey-api',
-      'cargo run --release',
-    ],
+    key: 'app',
+    code: ['github.com/darkey-dev/darkey-desktop/releases'],
+    href: RELEASES_URL,
   },
   {
     key: 'cli',
-    code: ['cargo install --git https://github.com/darkey-dev/darkey-cli.git', 'darkey --help'],
+    code: [
+      'cargo install --git https://github.com/darkey-dev/darkey-cli',
+      'npx skills add darkey-dev/darkey-skills --global --all -y',
+    ],
   },
   {
     key: 'run',
     code: [
-      'darkey login --server https://localhost:7700 --fingerprint <empreinte SHA-256>',
-      'darkey run --project mon-projet -- python agent.py',
+      'darkey login --server https://127.0.0.1:7700 --fingerprint <empreinte>',
+      'darkey run --project <id-du-projet> -- python agent.py',
     ],
   },
-] as const
+]
 
 export default function GettingStarted() {
   const { t } = useTranslation()
@@ -65,7 +67,7 @@ export default function GettingStarted() {
       </div>
 
       <ol className="grid min-w-0 grid-rows-[repeat(3,auto)]">
-        {STEPS.map(({ key, code }, index) => (
+        {STEPS.map(({ key, code, href }, index) => (
           <li key={key} className="grid min-w-0 grid-cols-1 border-b border-border last:border-b-0">
             <div className="flex flex-col gap-2 border-b border-border p-6 max-[900px]:px-5">
               <span className={eyebrowClass}>{String(index + 1).padStart(2, '0')}</span>
@@ -74,14 +76,26 @@ export default function GettingStarted() {
               </h3>
               <p className="text-sm text-muted-foreground">{t(`marketing.start.${key}.body`)}</p>
             </div>
-            <pre className="min-w-0 overflow-x-auto bg-term p-[14px_16px] font-mono text-[12.5px] leading-relaxed text-term-foreground">
-              {code.map((line) => (
-                <code key={line} className="block">
-                  <span className="text-term-muted select-none">$ </span>
-                  {line}
-                </code>
-              ))}
-            </pre>
+            {href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-w-0 items-center justify-between gap-4 bg-term p-[14px_16px] font-mono text-[12.5px] leading-relaxed text-term-foreground hover:text-accent-text"
+              >
+                <span className="truncate">{code[0]}</span>
+                <span className="shrink-0 text-term-muted">{t('marketing.start.app.cta')} ↗</span>
+              </a>
+            ) : (
+              <pre className="min-w-0 overflow-x-auto bg-term p-[14px_16px] font-mono text-[12.5px] leading-relaxed text-term-foreground">
+                {code.map((line) => (
+                  <code key={line} className="block">
+                    <span className="text-term-muted select-none">$ </span>
+                    {line}
+                  </code>
+                ))}
+              </pre>
+            )}
           </li>
         ))}
       </ol>

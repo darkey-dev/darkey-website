@@ -150,19 +150,20 @@
   },
   "start": {
     "eyebrow": "Démarrer",
-    "title": "Depuis les sources, en trois étapes.",
-    "lead": "Pas encore de binaires publiés : l'API et la CLI s'installent avec cargo. Le démarrage rapide détaille chaque appel.",
-    "api": {
-      "title": "Lancer l'API",
-      "body": "Elle garde le coffre chiffré et n'écoute qu'en HTTPS sur 127.0.0.1:7700. Notez l'empreinte du certificat affichée au démarrage."
+    "title": "Prêt en trois étapes.",
+    "lead": "L'app de bureau garde le coffre et répond aux demandes de vos agents. La CLI et les skills sont pour les agents. Le démarrage rapide détaille chaque écran.",
+    "app": {
+      "title": "Installer l'app de bureau",
+      "body": "macOS, Windows et Linux. Elle embarque l'API : créez le coffre, vos projets et vos clés, sans ligne de commande.",
+      "cta": "Télécharger"
     },
     "cli": {
-      "title": "Installer la CLI",
-      "body": "La commande installée s'appelle darkey."
+      "title": "Installer la CLI et les skills",
+      "body": "La commande darkey sert à vos agents ; les skills leur apprennent à s'en servir sans jamais voir une clé."
     },
     "run": {
-      "title": "Lancer l'agent",
-      "body": "Après avoir créé le coffre, un projet et un token d'agent, reliez la CLI à l'API puis lancez l'agent avec ses secrets."
+      "title": "Connecter un agent",
+      "body": "Créez un agent dans l'app, collez la commande darkey login qu'elle affiche, puis lancez l'agent à travers darkey run."
     },
     "link": "Guide de démarrage rapide"
   }

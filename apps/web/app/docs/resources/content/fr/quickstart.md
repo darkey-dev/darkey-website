@@ -1,85 +1,94 @@
 ---
 title: Démarrage rapide
-description: De zéro à un agent qui utilise une clé d'API sans la voir, en cinq étapes.
+description: De l'installation à un agent qui utilise une clé d'API sans la voir, avec l'application de bureau, en six étapes.
 ---
 
-Ce guide utilise directement l'[API HTTP](/docs/api) avec `curl`, pour montrer ce qui se passe réellement. L'application de bureau et la CLI feront la même chose avec moins de frappe.
+Ce guide part de zéro et aboutit à un agent IA qui appelle une API avec votre clé, **sans jamais la voir**. Tout se gère depuis l'**application de bureau** ; la CLI ne sert qu'à l'agent. Comptez cinq minutes.
 
-> [!NOTE]
-> L'API n'accepte que HTTPS. Avec le certificat auto-signé généré au premier démarrage, indiquez-le à `curl` avec `--cacert darkey-data/cert.pem` (il est émis pour `localhost`, d'où les URL ci-dessous). Les exemples utilisent `-k` pour rester courts : ne le faites que pour un essai local.
+Avant de commencer, installez l'[app de bureau](https://github.com/darkey-dev/darkey-desktop/releases/latest) et la CLI `darkey` (voir [Installation](/docs/installation)).
 
-## 1. Démarrer l'API
+## 1. Choisir où vit le coffre
 
-```bash
-cd darkey-api
-cargo run --release
-```
+Au premier lancement, l'app demande **où vit votre coffre** :
+
+- **Sur cet ordinateur** (recommandé pour commencer) : l'app fait tourner l'API Darkey elle-même, en HTTPS sur `127.0.0.1:7700`. Vos secrets ne quittent pas la machine.
+- **Sur un serveur** : un VPS ou une autre machine qui fait tourner `darkey-api` (voir [Auto-hébergement](/docs/self-hosting)). Entrez son adresse `https://…` puis **Vérifier le serveur**. Si son certificat est auto-signé, l'app affiche son empreinte SHA-256 : comparez-la avec celle que `darkey-api` affiche au démarrage avant de cliquer **Faire confiance et se connecter**. L'app retient cette empreinte et refusera tout autre certificat.
+
+Vous pourrez changer plus tard dans **Réglages → Changer de serveur**, sans rien supprimer.
 
 ## 2. Créer le coffre
 
-```bash
-curl -k https://localhost:7700/v1/vault/init \
-  -H 'content-type: application/json' \
-  -d '{"password": "une phrase de passe longue et unique"}'
-```
+Indiquez **votre nom** (affiché à l'ouverture du coffre) et un **mot de passe maître** d'au moins 12 caractères. Il chiffre tous vos secrets et n'est jamais stocké.
 
-La réponse contient :
+L'app affiche alors votre **phrase de secours de 13 mots**. C'est le seul moyen de rouvrir le coffre si vous perdez le mot de passe, et elle ne sera **plus jamais affichée** : notez-la sur papier, rangez-la, puis cochez **J'ai noté ma phrase de secours** et **Accéder au coffre**.
 
-- `recovery_phrase` : la **phrase de secours de 13 mots**, affichée **une seule fois**. Écrivez-la sur papier et rangez-la : c'est le seul moyen de récupérer le coffre si vous perdez le mot de passe ;
-- `token` : un **token propriétaire** (valable 12 h), à utiliser dans l'en-tête `Authorization: Bearer …` des appels suivants.
+> [!NOTE]
+> Le coffre se verrouille à chaque redémarrage de l'app, et quand vous cliquez sur **Verrouiller** en bas de la barre latérale. Verrouillé, plus aucun agent ne peut utiliser de secret, jusqu'à ce que vous le rouvriez avec votre mot de passe (ou la phrase de secours).
 
-```bash
-export OWNER_TOKEN="…"
-```
+## 3. Ranger un secret dans un projet
 
-## 3. Créer un projet et y ranger un secret
+1. **Projets → Nouveau projet**, par exemple `mon-agent`. Chaque projet a sa propre clé de chiffrement.
+2. Ouvrez le projet (**Secrets**), puis **Ajouter un secret** :
+   - **Texte** : un nom en majuscules (`OPENAI_API_KEY`) et la valeur ;
+   - **Fichier** : une clé `.p8`, un certificat `.p12`, un `.pem`, un compte de service `.json`… (1 Mo au plus). Vous pouvez aussi **glisser le fichier** sur la fenêtre.
 
-```bash
-curl -k https://localhost:7700/v1/projects \
-  -H "authorization: Bearer $OWNER_TOKEN" \
-  -H 'content-type: application/json' \
-  -d '{"name": "mon-projet"}'
-# → renvoie l'identifiant du projet, noté <id> ci-dessous
+La valeur est chiffrée avant d'être enregistrée. Dans l'app, elle ne s'affiche que sur demande (**Révéler**, quelques secondes), et une copie vide le presse-papiers au bout de quelques secondes.
 
-curl -k -X PUT https://localhost:7700/v1/projects/<id>/secrets/OPENAI_API_KEY \
-  -H "authorization: Bearer $OWNER_TOKEN" \
-  -H 'content-type: application/json' \
-  -d '{"value": "sk-…"}'
-```
+L'icône à côté du nom du projet copie son **identifiant**, celui que l'agent passera à `darkey run --project`.
 
-## 4. Créer un agent
+## 4. Connecter la CLI
 
-Un agent reçoit un token limité aux projets choisis, ici pour 24 heures :
+1. **Agents → Nouvel agent**. Donnez-lui un nom (`claude-code-laptop`), puis choisissez :
+   - **Projets accessibles** : les projets qu'il peut utiliser tout de suite. Vous pouvez n'en cocher **aucun** : l'agent demandera alors l'accès à chaque clé dont il a besoin, et vous répondrez dans une fenêtre (étape 6) ;
+   - **Permissions** : **Lister les clés** lui permet de voir le **nom** des clés de tous les projets (jamais leur valeur) avec `darkey keys`, pour demander la bonne sans que vous ayez à la lui dicter ;
+   - **Expiration** : de 1 heure à 1 an, ou jamais.
+2. L'app affiche le **token de l'agent**, **une seule fois**, puis la commande à lancer. Copiez-la dans **votre** terminal, par exemple :
 
 ```bash
-curl -k https://localhost:7700/v1/agents \
-  -H "authorization: Bearer $OWNER_TOKEN" \
-  -H 'content-type: application/json' \
-  -d '{"name": "agent-de-test", "projects": ["<id>"], "ttl_secs": 86400}'
+darkey login --server https://127.0.0.1:7700 --fingerprint 7b20…6567
 ```
 
-Le token d'agent (`token` dans la réponse) n'est affiché **qu'une fois**. Seul son hash SHA-256 est conservé côté serveur. Confiez-le à la CLI, **pas à l'agent** : c'est la CLI qui s'en sert pour récupérer les secrets.
+La commande est déjà remplie avec l'adresse de votre serveur et l'empreinte de son certificat (aussi visibles dans **Réglages → Connecter la CLI**). Collez le token quand la CLI le demande : la saisie est masquée et il ne passe pas par l'historique du shell.
 
-## 5. Lancer l'agent sans lui donner la clé
+> [!WARNING]
+> Le token va à la **CLI**, jamais à l'agent : ne le collez pas dans une conversation, un prompt ou un fichier du projet. S'il a fuité, **Révoquer** l'agent le désactive immédiatement.
 
-Enregistrez d'abord le serveur et le token d'agent dans la CLI (le token est demandé de façon interactive, pour ne pas finir dans l'historique du shell) :
+Vérifiez la connexion :
 
 ```bash
-darkey login --server https://localhost:7700 --fingerprint <empreinte SHA-256>
+darkey status   # serveur joignable, coffre déverrouillé
+darkey me       # l'agent, ses projets et ses clés accordées
 ```
 
-Puis lancez l'agent :
+## 5. Laisser l'agent utiliser la clé
+
+L'agent lance sa commande à travers `darkey run`, avec l'identifiant du projet :
 
 ```bash
-darkey run --project mon-projet -- python agent.py
+darkey run --project <id-du-projet> -- python agent.py
 ```
 
-La CLI récupère les secrets du projet et les injecte **uniquement dans l'environnement du processus enfant**. Si la clé apparaît dans la sortie du programme, elle est remplacée par `[darkey:OPENAI_API_KEY]`.
+La CLI récupère les secrets du projet et les met **uniquement dans l'environnement de ce processus** : `OPENAI_API_KEY` y est disponible comme d'habitude, un secret fichier y devient le **chemin** d'une copie temporaire, supprimée à la fin. Si une valeur apparaît dans la sortie, elle est remplacée par `[darkey:OPENAI_API_KEY]`.
 
-Pour aller plus loin et que l'agent n'ait **jamais** la clé, même dans son environnement, utilisez le [proxy d'injection](/docs/cli#darkey-proxy).
+Pour que la clé n'entre même pas dans le processus, utilisez le [proxy d'injection](/docs/cli#darkey-proxy) ; pour un agent compatible MCP (Claude, Cursor…), le [serveur MCP](/docs/cli#darkey-mcp). Les [skills Darkey](https://github.com/darkey-dev/darkey-skills) apprennent tout cela à votre agent.
+
+## 6. Répondre aux demandes d'accès
+
+Quand un agent a besoin d'une clé qu'il n'a pas, il le demande, avec une raison :
+
+```bash
+darkey keys --project GLOBAL   # trouver le nom exact (permission « Lister les clés »)
+darkey request --project GLOBAL --secret STRIPE_KEY \
+  --reason "Synchroniser les prix Stripe, comme demandé." --ttl 1h --wait
+```
+
+L'app affiche aussitôt une **grande fenêtre** : l'agent, la clé, le projet, sa raison, la durée qu'il propose. Vous choisissez la durée (**1 h, 8 h, 24 h, 7 j, 30 j ou 90 j**) puis **Autoriser** ou **Refuser**. Un « oui » n'ouvre **que cette clé**, jamais le reste du projet, et seulement pour la durée choisie. Une demande portant sur un **projet entier** est signalée en rouge : préférez Refuser si une clé suffit.
+
+Sans réponse dans les 10 minutes, la demande expire.
 
 ## Et ensuite ?
 
-- Consultez le journal d'audit : `GET /v1/audit`.
-- Verrouillez le coffre quand vous avez fini : `POST /v1/vault/lock`.
-- Lisez la page [Sécurité](/docs/security) pour savoir exactement contre quoi Darkey vous protège.
+- **Journal d'audit** : chaque création, lecture, utilisation par un agent et demande d'accès, avec qui et quand, jamais la valeur.
+- **Agents** : les badges montrent les accès temporaires et leur fin ; **Révoquer** coupe un agent immédiatement.
+- **Réglages** : adresse et empreinte du serveur, dossier des données, changement de mot de passe maître (la phrase de secours reste valable).
+- [Concepts](/docs/concepts) pour le vocabulaire, [Sécurité](/docs/security) pour savoir exactement contre quoi Darkey vous protège, et l'[API HTTP](/docs/api) pour tout automatiser.
