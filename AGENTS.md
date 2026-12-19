@@ -78,7 +78,7 @@ French only for now, but **no hardcoded copy**: UI strings go in `app/<mod>/reso
 
 ## Theme
 
-Dark only, shades of red. Tokens are CSS variables in `packages/ui/src/styles/globals.css` (`--darkey-*`) wired into the shadcn variables (`--background`, `--card`, `--primary`, `--primary-hover`, `--primary-deep`, `--muted-foreground`…). Use the Tailwind classes (`bg-card`, `text-primary`, `border-border`, `bg-primary-deep`) rather than raw hex values.
+Dark only, in the style of Mineral (mineral-dart.dev) with a red accent: Space Grotesk + JetBrains Mono (self-hosted through Fontsource), square corners (`--radius: 0`), a centered 1160px column framed by 1px borders, sections built as grids of bordered cells, small uppercase mono labels. Tokens are CSS variables in `packages/ui/src/styles/globals.css` (`--darkey-*`) wired into the shadcn variables (`--background`, `--card`, `--primary`, `--muted-foreground`…) plus `--accent-text`, `--soft`, `--deep-*`, `--ok`/`--warn`/`--bad` and the terminal colors `--term-*`. Use the Tailwind classes (`bg-card`, `text-accent-text`, `border-border`, `bg-term`) rather than raw hex values. Pixel art (logo, key) lives in `#common/ui/components/pixel_art`.
 
 ## Skills — where the detailed workflows live
 

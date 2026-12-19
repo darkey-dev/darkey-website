@@ -11,8 +11,8 @@ Every page imports the shell it needs; there is no runtime chooser. Shell decisi
 
 ## Shells
 
-- **`MarketingLayout`** — `app/marketing/ui/components/marketing_layout.tsx`: site header, full-width sections, footer. Used by the landing page.
-- **`DocsLayout`** — `app/docs/ui/components/docs_layout.tsx`: fluid site header, sticky sidebar (sheet on mobile), content column, table-of-contents rail on `xl`. Used by every docs page.
+- **`MarketingLayout`** — `app/marketing/ui/components/marketing_layout.tsx`: site header, sections stacked in the bordered 1160px column, footer. Used by the landing page.
+- **`DocsLayout`** — `app/docs/ui/components/docs_layout.tsx`: site header, sticky sidebar (sheet on mobile), content column, table-of-contents rail on `xl`. Used by every docs page.
 - Error pages (`app/core/ui/pages/errors/*`) render bare, without a shell.
 
 Both shells share the chrome from `#common/ui/components`: `SiteHeader`, `SiteFooter`, `Container`, `AppLogo`. Nav items come from `app/common/ui/config/navigation.config.ts` (`getMainNav(t)`, `getFooterNav(t, githubUrl)`), never hardcoded in a shell. The docs sidebar comes from the server (`DocsService.navigation`), since it follows the Markdown files.

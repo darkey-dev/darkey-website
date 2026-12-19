@@ -10,6 +10,7 @@ import {
   SheetTrigger,
 } from '@workspace/ui/components/sheet'
 
+import Container from '#common/ui/components/container'
 import SiteFooter from '#common/ui/components/site_footer'
 import SiteHeader from '#common/ui/components/site_header'
 import { useTranslation } from '#common/ui/hooks/use_translation'
@@ -29,43 +30,45 @@ export default function DocsLayout({ navigation, activeSlug, aside, children }: 
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader fluid />
+      <SiteHeader />
 
-      <div className="sticky top-16 z-30 border-b border-border bg-background/90 px-4 py-2 backdrop-blur lg:hidden">
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="sm">
-              <PanelLeftIcon /> {t('docs.sidebar.open')}
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="overflow-y-auto p-6">
-            <SheetHeader className="p-0">
-              <SheetTitle>{t('docs.sidebar.title')}</SheetTitle>
-            </SheetHeader>
-            <DocsSidebar
-              navigation={navigation}
-              activeSlug={activeSlug}
-              onNavigate={() => setOpen(false)}
-            />
-          </SheetContent>
-        </Sheet>
+      <div className="sticky top-12 z-30 border-b border-border bg-background lg:hidden">
+        <Container className="px-2 py-1.5">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="sm" className="font-mono text-xs">
+                <PanelLeftIcon /> {t('docs.sidebar.open')}
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="overflow-y-auto py-6">
+              <SheetHeader className="px-4 py-0">
+                <SheetTitle>{t('docs.sidebar.title')}</SheetTitle>
+              </SheetHeader>
+              <DocsSidebar
+                navigation={navigation}
+                activeSlug={activeSlug}
+                onNavigate={() => setOpen(false)}
+              />
+            </SheetContent>
+          </Sheet>
+        </Container>
       </div>
 
-      <div className="mx-auto grid w-full max-w-[90rem] flex-1 grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:px-8 xl:grid-cols-[15rem_minmax(0,1fr)_13rem]">
-        <aside className="hidden lg:block">
-          <div className="sticky top-16 max-h-[calc(100svh-4rem)] overflow-y-auto py-10 pr-2">
+      <Container className="flex flex-1">
+        <aside className="hidden w-60 shrink-0 border-r border-border lg:block">
+          <div className="sticky top-12 max-h-[calc(100svh-3rem)] overflow-y-auto py-8">
             <DocsSidebar navigation={navigation} activeSlug={activeSlug} />
           </div>
         </aside>
 
-        <main className="min-w-0 py-10">{children}</main>
+        <main className="min-w-0 flex-1 px-5 py-10 sm:px-10 lg:py-12">{children}</main>
 
-        <aside className="hidden xl:block">
-          <div className="sticky top-16 max-h-[calc(100svh-4rem)] overflow-y-auto py-10">
+        <aside className="hidden w-52 shrink-0 border-l border-border xl:block">
+          <div className="sticky top-12 max-h-[calc(100svh-3rem)] overflow-y-auto px-5 py-8">
             {aside}
           </div>
         </aside>
-      </div>
+      </Container>
 
       <SiteFooter />
     </div>

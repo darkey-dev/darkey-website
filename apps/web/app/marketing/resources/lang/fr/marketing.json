@@ -4,7 +4,7 @@
     "description": "Darkey stocke vos clés d'API et les donne à vos agents IA sans jamais les leur montrer. Chiffrement XChaCha20-Poly1305, TLS 1.3 post-quantique, open source MIT."
   },
   "hero": {
-    "badge": "Open source · MIT · v0.1 en développement",
+    "badge": "Open source",
     "titleStart": "Les secrets de vos agents,",
     "titleHighlight": "jamais affichés en clair.",
     "subtitle": "Darkey garde vos clés d'API dans un coffre chiffré et les injecte là où vos agents IA en ont besoin. Ils s'en servent, ils ne les voient pas : ni dans leur contexte, ni dans leurs journaux, ni dans une réponse piégée.",
@@ -13,8 +13,13 @@
     "points": {
       "local": "Local ou auto-hébergé",
       "pq": "TLS 1.3 post-quantique",
-      "audit": "Chaque accès journalisé"
-    }
+      "audit": "Chaque accès journalisé",
+      "oss": "Open source MIT"
+    },
+    "release": "MIT · v0.1 en développement",
+    "copy": "Copier",
+    "copied": "Copié",
+    "installLabel": "Installer la CLI"
   },
   "terminal": {
     "title": "terminal",
@@ -41,6 +46,16 @@
     "agents": {
       "title": "Les agents",
       "body": "Chaque agent reçoit un token limité à certains projets, avec une date d'expiration. Révocable en un appel, et chaque accès est inscrit au journal d'audit."
+    },
+    "mock": {
+      "password": "mot de passe",
+      "master": "clé maître du coffre",
+      "project": "clé de projet",
+      "values": "valeurs des secrets",
+      "secret": "secret",
+      "projectCol": "projet",
+      "allowed": "OK",
+      "denied": "REFUSÉ"
     }
   },
   "modes": {
@@ -62,7 +77,13 @@
       "label": "Pour Claude, Cursor…",
       "body": "Des outils MCP pour lister les secrets disponibles, lancer une commande ou faire une requête avec un secret. Aucun outil ne renvoie une valeur en clair."
     },
-    "learnMore": "Voir la documentation de la CLI"
+    "learnMore": "Voir la documentation de la CLI",
+    "mock": {
+      "names": "noms seulement",
+      "command": "lance une commande",
+      "request": "requête HTTP",
+      "adds": "ajoute la clé"
+    }
   },
   "security": {
     "eyebrow": "Sécurité",
@@ -93,7 +114,8 @@
       "body": "Qui, quel secret, quand, autorisé ou refusé. Jamais la valeur."
     },
     "limits": "Ce que Darkey ne protège pas : un attaquant root sur la machine, ou un programme enfant malveillant lancé avec darkey run. On l'explique en détail.",
-    "limitsLink": "Lire le modèle de menaces"
+    "limitsLink": "Lire le modèle de menaces",
+    "limitsTitle": "Limites"
   },
   "deploy": {
     "eyebrow": "Déploiement",
@@ -120,9 +142,28 @@
   },
   "openSource": {
     "eyebrow": "Open source",
-    "title": "Un coffre à secrets doit pouvoir se relire.",
     "body": "Tout le code de Darkey est public, sous licence MIT : la bibliothèque de chiffrement, l'API, la CLI, l'application de bureau et ce site. Lisez-le, auditez-le, forkez-le, contribuez.",
     "cta": "Rejoindre le projet sur GitHub",
-    "docs": "Commencer avec la documentation"
+    "docs": "Commencer avec la documentation",
+    "titleA": "Un coffre à secrets",
+    "titleB": "doit pouvoir se relire."
+  },
+  "start": {
+    "eyebrow": "Démarrer",
+    "title": "Depuis les sources, en trois étapes.",
+    "lead": "Pas encore de binaires publiés : l'API et la CLI s'installent avec cargo. Le démarrage rapide détaille chaque appel.",
+    "api": {
+      "title": "Lancer l'API",
+      "body": "Elle garde le coffre chiffré et n'écoute qu'en HTTPS sur 127.0.0.1:7700. Notez l'empreinte du certificat affichée au démarrage."
+    },
+    "cli": {
+      "title": "Installer la CLI",
+      "body": "La commande installée s'appelle darkey."
+    },
+    "run": {
+      "title": "Lancer l'agent",
+      "body": "Après avoir créé le coffre, un projet et un token d'agent, reliez la CLI à l'API puis lancez l'agent avec ses secrets."
+    },
+    "link": "Guide de démarrage rapide"
   }
 }

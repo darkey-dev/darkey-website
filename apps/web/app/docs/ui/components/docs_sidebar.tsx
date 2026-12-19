@@ -15,13 +15,13 @@ export default function DocsSidebar({ navigation, activeSlug, onNavigate }: Docs
   const { t } = useTranslation()
 
   return (
-    <nav className="flex flex-col gap-7 text-sm">
+    <nav className="flex flex-col gap-7">
       {navigation.map((section) => (
-        <div key={section.key} className="flex flex-col gap-2">
-          <p className="px-3 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+        <div key={section.key} className="flex flex-col">
+          <p className="px-4 pb-2 font-mono text-[11px] tracking-[.14em] text-muted-foreground uppercase">
             {t(`docs.sections.${section.key}`)}
           </p>
-          <ul className="flex flex-col gap-0.5">
+          <ul className="flex flex-col">
             {section.pages.map((page) => {
               const active = page.slug === activeSlug
               return (
@@ -32,10 +32,10 @@ export default function DocsSidebar({ navigation, activeSlug, onNavigate }: Docs
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'block rounded-lg border-l-2 border-transparent px-3 py-1.5 transition-colors hover:bg-accent hover:text-foreground',
+                      'block px-4 py-[7px] text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
                       active
-                        ? 'border-primary bg-primary/10 font-medium text-foreground'
-                        : 'text-muted-foreground'
+                        ? 'bg-soft font-medium text-foreground shadow-[inset_2px_0_0_var(--primary)]'
+                        : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
                     {page.title}

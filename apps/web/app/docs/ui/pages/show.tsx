@@ -58,8 +58,10 @@ export default function DocsShow({ page, navigation }: DocsShowProps) {
   }
 
   const toc = page.headings.length > 0 && (
-    <div className="flex flex-col gap-3 text-sm">
-      <p className="font-semibold">{t('docs.toc.title')}</p>
+    <div className="flex flex-col gap-3 text-[13px]">
+      <p className="font-mono text-[11px] tracking-[.14em] text-muted-foreground uppercase">
+        {t('docs.toc.title')}
+      </p>
       <ul className="flex flex-col gap-2 border-l border-border">
         {page.headings.map((heading) => (
           <li key={heading.id}>
@@ -84,15 +86,17 @@ export default function DocsShow({ page, navigation }: DocsShowProps) {
 
       <article className="mx-auto max-w-3xl">
         <header className="mb-8 border-b border-border pb-8">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h1>
+          <h1 className="text-[clamp(32px,4vw,44px)] leading-[1.05] font-medium tracking-[-.035em]">
+            {page.title}
+          </h1>
           {page.description && (
             <p className="mt-3 text-lg text-muted-foreground">{page.description}</p>
           )}
         </header>
 
         {page.slug === 'introduction' && (
-          <p className="mb-8 flex gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm text-muted-foreground">
-            <Info className="mt-0.5 size-4 shrink-0 text-primary" />
+          <p className="mb-8 flex gap-3 border border-border bg-card p-4 text-sm text-muted-foreground">
+            <Info className="mt-0.5 size-4 shrink-0 text-accent-text" />
             {t('docs.status')}
           </p>
         )}
@@ -109,37 +113,39 @@ export default function DocsShow({ page, navigation }: DocsShowProps) {
             href={`${githubUrl}/darkey-website/blob/main/apps/web/app/docs/resources/content/${locale}/${page.slug}.md`}
             target="_blank"
             rel="noreferrer"
-            className="text-sm text-muted-foreground transition-colors hover:text-primary"
+            className="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             {t('docs.editOnGithub')}
           </a>
 
-          <nav className="grid gap-4 sm:grid-cols-2">
+          <nav className="grid gap-px border border-border bg-border sm:grid-cols-2">
             {page.prev ? (
               <Link
                 route="docs.show"
                 routeParams={{ slug: page.prev.slug }}
-                className="group flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:border-primary/60"
+                className="group flex flex-col gap-1 bg-background p-4 transition-colors hover:bg-soft"
               >
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1 font-mono text-[11px] tracking-[.1em] text-muted-foreground uppercase">
                   <ArrowLeft className="size-3" /> {t('docs.pager.previous')}
                 </span>
-                <span className="font-medium group-hover:text-primary">{page.prev.title}</span>
+                <span className="font-medium group-hover:text-accent-text">{page.prev.title}</span>
               </Link>
             ) : (
-              <span />
+              <span className="bg-background max-sm:hidden" />
             )}
-            {page.next && (
+            {page.next ? (
               <Link
                 route="docs.show"
                 routeParams={{ slug: page.next.slug }}
-                className="group flex flex-col items-end gap-1 rounded-xl border border-border p-4 text-right transition-colors hover:border-primary/60"
+                className="group flex flex-col items-end gap-1 bg-background p-4 text-right transition-colors hover:bg-soft sm:col-start-2"
               >
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1 font-mono text-[11px] tracking-[.1em] text-muted-foreground uppercase">
                   {t('docs.pager.next')} <ArrowRight className="size-3" />
                 </span>
-                <span className="font-medium group-hover:text-primary">{page.next.title}</span>
+                <span className="font-medium group-hover:text-accent-text">{page.next.title}</span>
               </Link>
+            ) : (
+              <span className="bg-background max-sm:hidden" />
             )}
           </nav>
         </div>

@@ -10,14 +10,17 @@
     "docs": "Documentation",
     "github": "GitHub",
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "start": "Démarrer",
+    "navigation": "Navigation principale"
   },
   "footer": {
     "license": "Logiciel libre sous licence MIT.",
     "copyright": "© {year} Darkey contributors",
     "product": "Produit",
     "resources": "Ressources",
-    "repos": "Dépôts"
+    "repos": "Dépôts",
+    "tagline": "Vos agents utilisent les clés, ils ne les voient pas."
   },
   "language": {
     "switch": "Changer de langue",

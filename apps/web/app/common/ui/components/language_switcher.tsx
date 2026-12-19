@@ -1,27 +1,18 @@
-import { Globe } from 'lucide-react'
 import { router } from '@inertiajs/react'
+
+import { cn } from '@workspace/ui/lib/utils'
 
 import { urlFor } from '~/app/client'
 import usePageProps from '#common/ui/hooks/use_page_props'
 import { useTranslation } from '#common/ui/hooks/use_translation'
 
-import { Button } from '@workspace/ui/components/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@workspace/ui/components/dropdown-menu'
-
 /** Must match `supportedLocales` in config/i18n.ts. */
 const LOCALES = ['fr'] as const
 
-/** Renders nothing while a single locale is supported. */
-export function LanguageSwitcher() {
+/** The EN | FR cell of the top bar: the current locale is highlighted, the others switch to it. */
+export function LanguageSwitcher({ className }: { className?: string }) {
   const { locale } = usePageProps<{ locale: string }>()
   const { t, changeLanguage } = useTranslation()
-
-  if (LOCALES.length < 2) return null
 
   function switchLocale(code: string) {
     router.post(
@@ -34,24 +25,33 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <Globe className="h-[1.2rem] w-[1.2rem]" />
-          <span className="sr-only">{t('common.language.switch')}</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {LOCALES.map((code) => (
-          <DropdownMenuItem
-            key={code}
-            onClick={() => switchLocale(code)}
-            className={locale === code ? 'font-semibold' : ''}
-          >
-            {t(`common.language.${code}`)}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div
+      role="group"
+      aria-label={t('common.language.switch')}
+      className={cn(
+        'flex items-center border-l border-border px-4 font-mono text-[13px] text-muted-foreground',
+        className
+      )}
+    >
+      {LOCALES.map((code, index) => (
+        <span key={code} className="flex items-center">
+          {index > 0 && <span className="px-1 text-border">/</span>}
+          {code === locale ? (
+            <span className="font-semibold text-foreground" aria-current="true">
+              {code.toUpperCase()}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => switchLocale(code)}
+              aria-label={t(`common.language.${code}`)}
+              className="cursor-pointer transition-colors hover:text-foreground"
+            >
+              {code.toUpperCase()}
+            </button>
+          )}
+        </span>
+      ))}
+    </div>
   )
 }
