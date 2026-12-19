@@ -17,7 +17,7 @@ const STEPS: { key: 'app' | 'cli' | 'run'; code: readonly string[]; href?: strin
   {
     key: 'cli',
     code: [
-      'cargo install --git https://github.com/darkey-dev/darkey-cli',
+      'curl -fsSL https://darkey.juleslofficial.fr/cli/install | bash',
       'npx skills add darkey-dev/darkey-skills --global --all -y',
     ],
   },

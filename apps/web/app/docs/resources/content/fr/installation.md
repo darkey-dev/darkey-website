@@ -54,7 +54,24 @@ chmod +x Darkey_*_amd64.AppImage
 
 La CLI est le seul outil dont l'agent se sert. Elle tient dans un binaire.
 
-### Binaire précompilé
+### En une commande
+
+Sur Linux, macOS, et Windows avec Git Bash ou WSL :
+
+```bash
+curl -fsSL https://darkey.juleslofficial.fr/cli/install | bash
+```
+
+Le [script](https://darkey.juleslofficial.fr/cli/install) (lisez-le avant de le lancer) détecte votre système et votre processeur, télécharge le binaire de la dernière [release GitHub](https://github.com/darkey-dev/darkey-cli/releases/latest), **vérifie sa somme SHA-256**, puis l'installe dans `/usr/local/bin` s'il est accessible en écriture, sinon dans `~/.local/bin`. Il vous indique la ligne à ajouter si ce dossier n'est pas dans votre `PATH`. Deux variables changent son comportement :
+
+```bash
+# Une version précise, dans un dossier choisi
+curl -fsSL https://darkey.juleslofficial.fr/cli/install | DARKEY_VERSION=v0.1.0 DARKEY_INSTALL_DIR=~/bin bash
+```
+
+Relancer la commande met la CLI à jour.
+
+### Binaire précompilé, à la main
 
 Téléchargez l'archive de votre système sur **[github.com/darkey-dev/darkey-cli/releases/latest](https://github.com/darkey-dev/darkey-cli/releases/latest)** :
 

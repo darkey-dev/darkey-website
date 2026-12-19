@@ -30,4 +30,13 @@ test.group('Marketing pages', () => {
     assert.include(response.text(), '/docs/installation</loc>')
     assert.include(response.text(), '/docs/self-hosting</loc>')
   })
+
+  test('GET /cli/install serves the CLI install script', async ({ client, assert }) => {
+    const response = await client.get('/cli/install')
+
+    response.assertStatus(200)
+    assert.include(response.header('content-type'), 'text/x-shellscript')
+    assert.match(response.text(), /^#!\/bin\/sh/)
+    assert.include(response.text(), 'darkey-dev/darkey-cli')
+  })
 })

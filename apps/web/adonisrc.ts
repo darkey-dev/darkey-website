@@ -124,6 +124,10 @@ export default defineConfig({
       pattern: 'app/**/resources/content/**/*.md',
       reloadServer: false,
     },
+    {
+      pattern: 'app/**/resources/install/*.sh',
+      reloadServer: false,
+    },
   ],
 
   hooks: {

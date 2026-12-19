@@ -12,7 +12,7 @@ import {
   primaryButtonClass,
 } from '#marketing/ui/components/section_heading'
 
-const INSTALL_COMMAND = 'cargo install --git https://github.com/darkey-dev/darkey-cli.git'
+const INSTALL_COMMAND = 'curl -fsSL https://darkey.juleslofficial.fr/cli/install | bash'
 const COPIED_RESET_MS = 1600
 
 const POINTS = [
