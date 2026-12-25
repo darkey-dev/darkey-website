@@ -71,6 +71,7 @@ Si le mot de passe est perdu, la phrase de secours permet de rouvrir le coffre.
 - `darkey run` n'injecte les secrets que dans le **processus enfant** et **masque** leurs valeurs (et leurs encodages base64 et URL) dans sa sortie.
 - Le **proxy** ajoute la clé à la volée : aucun processus de l'agent ne l'a jamais, et chaque route est limitée à un hôte autorisé.
 - Le **serveur MCP** n'a aucun outil qui renvoie une valeur en clair.
+- Pour une [commande SSH](/docs/ssh), l'agent n'a **ni la clé ni la connexion** : Darkey vérifie la clé du serveur, lance la commande que vous avez lue et masque les secrets du coffre dans la sortie.
 - Les tokens d'agent sont stockés hachés (SHA-256), expirent, se révoquent avec effet immédiat.
 - Un accès accordé par demande est **toujours limité dans le temps** (90 jours au plus) et n'ouvre que ce qui est demandé.
 - Chaque accès, autorisé ou refusé, est inscrit au **journal d'audit**, sans la valeur.
@@ -83,6 +84,8 @@ Si le mot de passe est perdu, la phrase de secours permet de rouvrir le coffre.
 - **Même utilisateur = même accès.** Le fichier de configuration de la CLI contient le token d'agent. Pour une vraie séparation, faites tourner l'agent sous un autre utilisateur, ou dans un conteneur, que la CLI.
 - **Le proxy n'authentifie pas ses clients** : tout processus local peut l'utiliser (sans voir la clé) et consommer le quota d'une API autorisée.
 - **Les demandes d'accès reposent sur votre jugement.** Une injection de prompt peut pousser un agent à demander une clé avec une raison convaincante. N'autorisez que ce que vous attendiez, pour la durée la plus courte possible.
+- **Les filtres de commandes SSH ne sont pas une barrière.** Ils arrêtent les erreurs courantes, pas une commande déguisée. Lisez ce que vous autorisez, et donnez au compte SSH le moins de droits possible.
+- **La sortie d'une commande SSH va à l'agent.** Seuls les secrets du coffre y sont masqués : un mot de passe écrit sur le serveur et absent de Darkey est lisible.
 - **« Lister les clés » révèle des noms.** Les noms de vos projets et de vos clés ne sont pas secrets pour un agent qui a cette permission.
 - **Root sur la machine = accès aux secrets** pendant qu'ils sont déchiffrés.
 - **Builds non signés** : les installeurs 0.1 ne sont pas encore signés par Apple ni Microsoft. Téléchargez-les uniquement depuis les [releases GitHub officielles](https://github.com/darkey-dev/darkey-desktop/releases/latest).

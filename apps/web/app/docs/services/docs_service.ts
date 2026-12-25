@@ -16,6 +16,7 @@ export const DOC_SECTIONS = [
       'desktop-app',
       'file-secrets',
       'access-requests',
+      'ssh',
       'ai-agents',
       'cli',
       'remote-server',

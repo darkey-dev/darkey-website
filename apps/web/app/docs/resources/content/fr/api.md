@@ -60,11 +60,11 @@ Deux sortes de jetons, dans l'en-tête `Authorization: Bearer <token>`. Le serve
 
 ## Agents
 
-| Méthode | Route             | Auth         | Rôle                                                                                                                                                                      |
-| ------- | ----------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET     | `/v1/agents`      | propriétaire | Liste les agents, avec `permissions`, `grants` (accès aux projets et leur échéance) et `secret_grants` (clés accordées une à une).                                        |
-| POST    | `/v1/agents`      | propriétaire | `{name, projects, permissions?, ttl_secs?}` → `{id, token, expires_at}`. `projects` peut être vide ; `permissions` : `["keys.list"]`. Le token n'est affiché qu'une fois. |
-| DELETE  | `/v1/agents/{id}` | propriétaire | Révoque l'agent.                                                                                                                                                          |
+| Méthode | Route             | Auth         | Rôle                                                                                                                                                                                  |
+| ------- | ----------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET     | `/v1/agents`      | propriétaire | Liste les agents, avec `permissions`, `grants` (accès aux projets et leur échéance) et `secret_grants` (clés accordées une à une).                                                    |
+| POST    | `/v1/agents`      | propriétaire | `{name, projects, permissions?, ttl_secs?}` → `{id, token, expires_at}`. `projects` peut être vide ; `permissions` : `["keys.list", "ssh.exec"]`. Le token n'est affiché qu'une fois. |
+| DELETE  | `/v1/agents/{id}` | propriétaire | Révoque l'agent.                                                                                                                                                                      |
 
 ## Routes de l'agent
 
@@ -75,6 +75,9 @@ Deux sortes de jetons, dans l'en-tête `Authorization: Bearer <token>`. Le serve
 | GET     | `/v1/agent/catalog`              | agent | Tous les projets et les noms de leurs clés, avec `access` (`full`, `partial`, `none`). Jamais de valeur. Permission `keys.list`, sinon `403`.              |
 | POST    | `/v1/agent/access-requests`      | agent | `{project, secret?, reason, ttl_secs?}` → `202 {id, status, expires_at}`. Sans `secret` : le projet entier. `ttl_secs` : 60 à 7 776 000, 3 600 par défaut. |
 | GET     | `/v1/agent/access-requests/{id}` | agent | `{id, status, project_id, secret, granted_until}`. `status` : `pending`, `approved`, `denied` ou `expired`.                                                |
+| GET     | `/v1/agent/ssh/hosts`            | agent | Les serveurs : `{name, username, project_id}`. Permission `ssh.exec`, sinon `403`, comme pour les deux suivantes.                                          |
+| POST    | `/v1/agent/ssh/exec`             | agent | `{host, command, reason, timeout_secs?}` → `202 {id, status, expires_at}`. `403` si un filtre bloque la commande.                                          |
+| GET     | `/v1/agent/ssh/exec/{id}`        | agent | État (`pending`, `running`, `done`, `failed`, `denied`, `expired`), puis `exit_code`, `stdout` et `stderr` masqués.                                        |
 
 > [!WARNING]
 > `/v1/agent/resolve` renvoie les valeurs en clair à qui présente un token d'agent valide. C'est pourquoi le token doit rester dans la configuration de la CLI, jamais dans l'environnement ou le contexte de l'agent.
@@ -88,6 +91,20 @@ Deux sortes de jetons, dans l'en-tête `Authorization: Bearer <token>`. Le serve
 | POST    | `/v1/access-requests/{id}/deny`    | propriétaire | Refuse la demande.                                                                                                                    |
 
 Une demande attend **10 minutes** ; ensuite elle passe à `expired`. Un agent ne peut avoir plus de 3 demandes en attente (`429`).
+
+## Commandes SSH (propriétaire)
+
+| Méthode | Route                           | Auth         | Rôle                                                                                                                                                           |
+| ------- | ------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET     | `/v1/ssh/hosts`                 | propriétaire | Les serveurs enregistrés, avec leurs filtres.                                                                                                                  |
+| POST    | `/v1/ssh/hosts`                 | propriétaire | Ajoute un serveur : `{project_id, name, address, port?, username, secret_name, passphrase_secret?, host_key, base_filters?, deny_patterns?, allow_patterns?}`. |
+| PUT     | `/v1/ssh/hosts/{id}`            | propriétaire | Remplace la définition du serveur.                                                                                                                             |
+| DELETE  | `/v1/ssh/hosts/{id}`            | propriétaire | Supprime le serveur.                                                                                                                                           |
+| POST    | `/v1/ssh/probe`                 | propriétaire | `{address, port?}` → `{host_key, algorithm, fingerprint}` : la clé présentée par le serveur, à vérifier avant de l'enregistrer.                                |
+| POST    | `/v1/ssh/hosts/{id}/check`      | propriétaire | Essaie la connexion → `{ok, code, error}`.                                                                                                                     |
+| GET     | `/v1/ssh/requests`              | propriétaire | Les commandes en attente.                                                                                                                                      |
+| POST    | `/v1/ssh/requests/{id}/approve` | propriétaire | Lance la commande, une fois. `409` si le serveur a changé depuis la demande.                                                                                   |
+| POST    | `/v1/ssh/requests/{id}/deny`    | propriétaire | Refuse la commande.                                                                                                                                            |
 
 ## Audit
 

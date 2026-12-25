@@ -56,7 +56,7 @@ La liste des **« Tokens émis »** : nom, date de création, expiration, état 
 
 - **« Nom de l'agent »**.
 - **« Projets accessibles »** : facultatif. Les projets cochés sont ouverts en entier, en permanence. Sans projet, l'agent demandera l'accès quand il en aura besoin.
-- **« Permissions »** : **« Lister les clés »** (`keys.list`), décochée par défaut. L'agent voit le nom des clés de tous les projets, jamais leur valeur, avec `darkey keys`.
+- **« Permissions »** : **« Lister les clés »** (`keys.list`), décochée par défaut. L'agent voit le nom des clés de tous les projets, jamais leur valeur, avec `darkey keys`. **« Commandes SSH »** (`ssh.exec`), décochée aussi : l'agent peut demander des commandes sur vos [serveurs](/docs/ssh).
 - **« Expiration »** : « Jamais », « 1 heure », « 1 jour », « 7 jours », « 30 jours » (par défaut), « 90 jours » ou « 1 an ».
 
 Après **« Créer »**, la fenêtre **« Token de l'agent »** affiche :
@@ -77,6 +77,16 @@ Quand un agent demande une clé ou un projet, l'app passe au premier plan (avec 
 - **« Refuser »** (sélectionné par défaut) et **« Autoriser pour … »**.
 
 La demande expire au bout de 10 minutes sans réponse. Si plusieurs arrivent, elles s'enchaînent. Détails : [Demandes d'accès](/docs/access-requests).
+
+## Serveurs
+
+La liste des serveurs SSH sur lesquels vos agents peuvent demander une commande : adresse, utilisateur, secret utilisé et filtres.
+
+- **« Ajouter un serveur »** : connexion, secret, filtres de commandes, puis vérification de l'empreinte du serveur.
+- **« Tester »** : vérifie la connexion sans lancer de commande.
+- **« Modifier »** et **« Supprimer »** : une demande en attente sur ce serveur ne peut alors plus être autorisée.
+
+Quand un agent demande une commande, une fenêtre bloquante affiche le serveur, la **commande exacte**, la raison et le délai, avec **« Refuser »** (sélectionné par défaut) et **« Exécuter une fois »**. Si la commande est longue, le second bouton ne s'active qu'une fois la commande lue jusqu'au bout. Détails : [Commandes SSH](/docs/ssh).
 
 ## Journal d'audit
 

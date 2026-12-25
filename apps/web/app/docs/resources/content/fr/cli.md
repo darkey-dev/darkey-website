@@ -15,6 +15,7 @@ La CLI `darkey` est l'outil de l'**agent** : elle récupère les secrets avec le
 | `darkey me`                                        | L'agent, ses projets et ses clés accordées une à une, avec leur échéance.    |
 | `darkey keys`                                      | Tous les projets et les noms de leurs clés (permission « Lister les clés »). |
 | `darkey request`                                   | Demande au propriétaire l'accès à une clé ou à un projet.                    |
+| `darkey ssh`                                       | Demande au propriétaire de lancer une commande sur un de ses serveurs.       |
 | `darkey run`                                       | Lance une commande avec les secrets dans son environnement, sortie masquée.  |
 | `darkey proxy`                                     | Proxy HTTP local qui ajoute la clé aux requêtes vers des hôtes autorisés.    |
 | `darkey mcp`                                       | Serveur MCP sur l'entrée et la sortie standard.                              |
@@ -111,6 +112,22 @@ darkey request --id <id> [--wait]
 
 Codes de sortie avec `--wait` : **0** autorisé, **3** refusé, **4** expiré, **1** erreur. Le fonctionnement complet est dans [Demandes d'accès](/docs/access-requests).
 
+## darkey ssh
+
+```bash
+darkey ssh hosts
+darkey ssh exec <serveur> --reason "…" [--timeout 60] [--no-wait] -- <commande>
+darkey ssh result <id>
+```
+
+| Option          | Rôle                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| `--reason "…"`  | La raison, 1 à 500 caractères, lue par le propriétaire. Obligatoire.                             |
+| `--timeout <s>` | Arrête la commande après ce délai : 60 secondes par défaut, 600 au plus.                         |
+| `--no-wait`     | Rend la main avec l'identifiant ; `darkey ssh result <id>` attend le résultat, gardé 15 minutes. |
+
+`exec` se termine avec le **code de retour de la commande distante**. Autres codes : **3** refusée, **4** sans réponse, **124** délai dépassé, **1** erreur ou commande bloquée par un filtre. Un seul argument entre guillemets est envoyé tel quel ; plusieurs sont joints par des espaces, comme avec `ssh`. Permission « Commandes SSH » requise. Voir [Commandes SSH](/docs/ssh).
+
 ## darkey run
 
 ```bash
@@ -204,7 +221,7 @@ Règles appliquées :
 darkey mcp [--project <ID>]
 ```
 
-Serveur MCP sur l'entrée et la sortie standard, avec les outils `list_secrets`, `run_with_secrets`, `http_request_with_secret`, `list_keys`, `request_access`, `access_status` et `whoami`. `--project` est le projet par défaut des outils. Configuration pour Claude Code, Cursor et Codex : [Agents IA et skills](/docs/ai-agents#3-ajouter-le-serveur-mcp).
+Serveur MCP sur l'entrée et la sortie standard, avec les outils `list_secrets`, `run_with_secrets`, `http_request_with_secret`, `list_keys`, `request_access`, `access_status`, `ssh_hosts`, `ssh_exec`, `ssh_result` et `whoami`. `--project` est le projet par défaut des outils. Configuration pour Claude Code, Cursor et Codex : [Agents IA et skills](/docs/ai-agents#3-ajouter-le-serveur-mcp).
 
 ## Commandes propriétaire
 

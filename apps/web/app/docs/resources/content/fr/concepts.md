@@ -59,9 +59,10 @@ Un agent qui a besoin d'une clé qu'il n'a pas la **demande**, avec une raison. 
 
 Les **permissions** donnent à un agent des capacités en plus de ses accès. Elles se cochent à la création de l'agent, dans la section « Permissions », et s'affichent en badge sur l'agent.
 
-| Permission          | Identifiant | Ce qu'elle permet                                                                                           |
-| ------------------- | ----------- | ----------------------------------------------------------------------------------------------------------- |
-| « Lister les clés » | `keys.list` | `darkey keys` et l'outil MCP `list_keys` : les **noms** des clés de tous les projets, jamais leurs valeurs. |
+| Permission          | Identifiant | Ce qu'elle permet                                                                                                                                                       |
+| ------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « Lister les clés » | `keys.list` | `darkey keys` et l'outil MCP `list_keys` : les **noms** des clés de tous les projets, jamais leurs valeurs.                                                             |
+| « Commandes SSH »   | `ssh.exec`  | `darkey ssh` et les outils MCP `ssh_*` : demander une commande sur vos [serveurs](/docs/ssh). Vous validez chacune, sauf celles que vous avez choisi de laisser passer. |
 
 Sans permission, `darkey keys` est refusé : l'agent doit alors connaître le nom exact de la clé à demander.
 

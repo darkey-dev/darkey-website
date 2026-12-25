@@ -10,8 +10,9 @@ Un agent IA se sert de Darkey à travers la CLI `darkey`, comme vous. Trois chos
 1. Dans **« Agents »** → **« Nouvel agent »**, donnez-lui un nom parlant (`claude-code-laptop`).
 2. Cochez les **« Projets accessibles »** dont il a besoin tout le temps, ou aucun : il demandera le reste.
 3. Cochez **« Lister les clés »** : il pourra trouver lui-même le nom exact des clés à demander.
-4. Choisissez une **« Expiration »**, puis **« Créer »**.
-5. Lancez **vous-même** la commande `darkey login` de la fenêtre du token, dans votre terminal, et collez-y le token.
+4. Cochez **« Commandes SSH »** s'il doit pouvoir demander des commandes sur vos [serveurs](/docs/ssh).
+5. Choisissez une **« Expiration »**, puis **« Créer »**.
+6. Lancez **vous-même** la commande `darkey login` de la fenêtre du token, dans votre terminal, et collez-y le token.
 
 > [!WARNING]
 > Ne donnez jamais le token à l'agent : pas dans la conversation, pas dans un fichier du projet, pas dans une configuration MCP. La CLI le garde dans `~/.config/darkey/config.toml` et s'en sert pour lui.
@@ -95,6 +96,9 @@ args = ["mcp", "--project", "6d0c2a4e-…"]
 | `list_keys`                | `project?`                                              | Tous les projets et les noms de leurs clés, comme `darkey keys`. Permission « Lister les clés » requise.                                                   |
 | `request_access`           | `project`, `secret?`, `reason`, `ttl_secs?`             | Demande une clé (ou, sans `secret`, le projet entier). `ttl_secs` : proposition, 3 600 par défaut, 90 jours au plus.                                       |
 | `access_status`            | `id`                                                    | État d'une demande : `pending`, `approved` (avec `granted_until`), `denied` ou `expired`.                                                                  |
+| `ssh_hosts`                | aucun                                                   | Les [serveurs](/docs/ssh) sur lesquels demander une commande. Permission « Commandes SSH » requise, comme pour les deux suivants.                          |
+| `ssh_exec`                 | `host`, `command`, `reason`, `timeout_secs?`            | Demande une commande sur un serveur. Rien ne part sans votre accord, sauf les commandes que vous avez choisi de laisser passer.                            |
+| `ssh_result`               | `id`                                                    | Attend la réponse (25 s par appel), puis renvoie le code de retour et la sortie masquée.                                                                   |
 | `whoami`                   | aucun                                                   | L'agent, ses projets et ses clés accordées une à une, avec leur échéance.                                                                                  |
 
 **Aucun outil ne renvoie une valeur en clair.** Quand un outil échoue faute d'accès, son message dit à l'agent d'utiliser `list_keys` puis `request_access`.
@@ -106,6 +110,7 @@ args = ["mcp", "--project", "6d0c2a4e-…"]
 | Appeler une API HTTP (OpenAI, Anthropic, GitHub, Stripe…) | [`darkey proxy`](/docs/cli#darkey-proxy) ou `http_request_with_secret` | Non, jamais                                    |
 | Lancer un script, des tests, un build, un déploiement     | [`darkey run`](/docs/cli#darkey-run) ou `run_with_secrets`             | Oui, dans l'environnement de la commande       |
 | Signer, notariser, utiliser un fichier de clé             | `darkey run` (le fichier devient un chemin)                            | Oui, sur le disque pendant la commande         |
+| Lancer une commande sur un serveur                        | [`darkey ssh`](/docs/ssh) ou `ssh_exec`                                | Non, jamais                                    |
 
 Le proxy est le plus sûr : préférez-le dès qu'il s'agit d'appels HTTP.
 
